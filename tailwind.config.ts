@@ -10,10 +10,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        oatmeal: '#F5F0E8',
-        sage: '#B9B99D',
-        linen: '#E6E4E0',
-        charcoal: '#333333',
+        oatmeal: 'rgb(var(--c-oatmeal) / <alpha-value>)',
+        sage: 'rgb(var(--c-sage) / <alpha-value>)',
+        linen: 'rgb(var(--c-linen) / <alpha-value>)',
+        charcoal: 'rgb(var(--c-charcoal) / <alpha-value>)',
       },
       fontFamily: {
         serif: ['Georgia', 'Cambria', '"Times New Roman"', 'Times', 'serif'],

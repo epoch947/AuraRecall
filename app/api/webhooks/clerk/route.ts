@@ -8,6 +8,7 @@ import {
   softDeleteUserByAuthIdentity,
   upsertAuthenticatedUser,
 } from '@/server/db/repositories/userRepository'
+import { deleteVaultByAuthIdentity } from '@/server/db/repositories/vaultRepository'
 
 function authenticatedUserInput(user: UserJSON, lastLoginAt: Date | null) {
   const primaryEmail = user.email_addresses.find(
@@ -71,6 +72,7 @@ export async function POST(request: NextRequest) {
 
       if (event.type === 'user.deleted' && event.data.id) {
         await softDeleteUserByAuthIdentity('clerk', event.data.id, transaction)
+        await deleteVaultByAuthIdentity('clerk', event.data.id, transaction)
       }
     })
 

@@ -11,6 +11,9 @@ import { extractMoodColor } from '@/features/journal/lib/semanticColor'
 import { formatWeatherLabel } from '@/features/journal/lib/weather'
 import { phaseVariants } from '@/features/journal/components/RitualContainer'
 import BackControl from '@/features/navigation/components/BackControl'
+import SafeHarborNote from '@/features/sanctuary/components/SafeHarborNote'
+import VoiceButton from '@/features/sanctuary/components/VoiceButton'
+import { detectCrisisLanguage } from '@/features/sanctuary/lib/safety'
 
 // ─── Echo Whisper helpers ─────────────────────────────────────────────────────
 
@@ -59,7 +62,10 @@ export default function SamplingPhase() {
     leaveRitual,
     resetRitual,
     pastEchoes,
+    activePrompt,
+    setEntryMode,
   } = useRitualStore()
+  const [harborDismissed, setHarborDismissed] = useState(false)
 
   const { weatherData, status, message, requestWeather, removeWeather, isLoading } =
     useCurrentWeather()
@@ -84,6 +90,11 @@ export default function SamplingPhase() {
       setMoodColor(extractMoodColor(debouncedText))
     }
   }, [debouncedText, setMoodColor])
+
+  const showHarbor = useMemo(
+    () => !harborDismissed && detectCrisisLanguage(debouncedText),
+    [debouncedText, harborDismissed],
+  )
 
   const echoMatch = useMemo(() => {
     if (debouncedText.length < 10 || pastEchoes.length === 0) return null
@@ -258,6 +269,22 @@ export default function SamplingPhase() {
           How does today feel?
         </motion.h2>
 
+        {activePrompt && (
+          <div className="flex items-start gap-3 rounded-2xl border border-charcoal/10 bg-oatmeal/50 px-4 py-3 backdrop-blur-sm">
+            <p className="flex-1 font-serif text-base italic leading-snug text-charcoal/70">
+              {activePrompt.text}
+            </p>
+            <button
+              type="button"
+              onClick={() => useRitualStore.setState({ activePrompt: null })}
+              aria-label="Write without the prompt"
+              className="mt-0.5 text-charcoal/30 hover:text-charcoal/70"
+            >
+              <X size={13} strokeWidth={1.5} />
+            </button>
+          </div>
+        )}
+
         {/* Semantic textarea */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -282,10 +309,22 @@ export default function SamplingPhase() {
                 : `0 0 0 1px rgba(185,185,157,0.25)`,
             }}
           />
-          <p className="font-mono text-[10px] text-sage/70 text-right mt-1 tracking-wide">
-            {moodText.length} characters
-          </p>
+          <div className="mt-1 flex items-center justify-between gap-3">
+            <VoiceButton
+              onTranscript={(text) => {
+                setEntryMode('voice')
+                setMoodText(moodText ? `${moodText.trimEnd()} ${text}` : text)
+              }}
+            />
+            <p className="font-mono text-[10px] text-sage/70 tracking-wide">
+              {moodText.length} characters
+            </p>
+          </div>
         </motion.div>
+
+        <AnimatePresence>
+          {showHarbor && <SafeHarborNote onDismiss={() => setHarborDismissed(true)} />}
+        </AnimatePresence>
 
         {/* Seal button */}
         <AnimatePresence>

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useAuth } from '@clerk/nextjs'
 import { switchRitualStoreIdentity } from '@/features/journal/store/useRitualStore'
+import { switchSanctuaryStoreIdentity } from '@/features/sanctuary/store/useSanctuaryStore'
 
 export default function JournalIdentityScope() {
   const { isLoaded, userId } = useAuth()
@@ -16,6 +17,7 @@ export default function JournalIdentityScope() {
     activeScope.current = scope
 
     void switchRitualStoreIdentity(userId ?? null)
+    void switchSanctuaryStoreIdentity(userId ?? null)
   }, [isLoaded, userId])
 
   return null

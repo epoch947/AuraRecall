@@ -113,3 +113,49 @@ export async function findPublicEchoAuthor(
   )
   return result.rows[0]?.author_id
 }
+
+export interface KindredEchoRecord extends PublicEchoRecord {
+  similarity: number
+}
+
+/**
+ * Nearest public echoes from other active authors, measured against the viewer's
+ * most recent embedded echo. Returns null when the viewer has no embedded echo yet.
+ */
+export async function findKindredEchoes(
+  userId: string,
+  limit: number,
+  database: DatabaseExecutor = getPool(),
+): Promise<KindredEchoRecord[] | null> {
+  const result = await database.query<PublicEchoRow & { similarity: number | null }>(
+    `
+      WITH basis AS (
+        SELECT embedding
+        FROM public_echoes
+        WHERE author_id = $1::uuid AND embedding IS NOT NULL
+        ORDER BY created_at DESC
+        LIMIT 1
+      )
+      SELECT
+        e.id, e.color, e.insight, e.weather, e.resonances, e.author_id, e.created_at,
+        1 - (e.embedding <=> basis.embedding) AS similarity
+      FROM basis
+      LEFT JOIN LATERAL (
+        SELECT candidate.*
+        FROM public_echoes candidate
+        JOIN users u ON u.id = candidate.author_id
+        WHERE candidate.embedding IS NOT NULL
+          AND candidate.author_id <> $1::uuid
+          AND u.account_type = 'REGISTERED'
+          AND u.status = 'ACTIVE'
+        ORDER BY candidate.embedding <=> basis.embedding
+        LIMIT $2
+      ) e ON true
+    `,
+    [userId, limit],
+  )
+  if (result.rows.length === 0) return null
+  return result.rows
+    .filter((row) => row.id !== null)
+    .map((row) => ({ ...mapPublicEcho(row), similarity: Number(row.similarity ?? 0) }))
+}

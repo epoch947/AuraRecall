@@ -8,6 +8,7 @@ import { useAuth } from '@clerk/nextjs'
 import type { PoolEcho } from '@/features/resonance/contracts'
 import BackControl from '@/features/navigation/components/BackControl'
 import { formatFullUtcDate } from '@/lib/date'
+import KindredSection from '@/features/resonance/components/KindredSection'
 
 interface WhisperState {
   echoId: string
@@ -66,6 +67,8 @@ export default function ResonancePageClient({
           Inbox
         </Link>
       </div>
+
+      <KindredSection />
 
       {/* Echo list */}
       <div className="max-w-2xl mx-auto px-8 py-16 flex flex-col gap-8">

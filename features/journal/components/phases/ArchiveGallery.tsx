@@ -8,6 +8,7 @@ import { phaseVariants } from '@/features/journal/components/RitualContainer'
 import TopographyMap from '@/features/journal/components/TopographyMap'
 import type { Pattern } from '@/features/journal/contracts'
 import BackControl from '@/features/navigation/components/BackControl'
+import { handleQuotaResponse } from '@/features/billing/usePlan'
 
 function MemoryPixel({
   record,
@@ -66,6 +67,7 @@ export default function ArchiveGallery() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ echoes }),
       })
+      if (await handleQuotaResponse(res)) return
       const data = (await res.json()) as { patterns?: Pattern[] }
       if (data.patterns) setPatterns(data.patterns)
     } catch (err) {
