@@ -17,6 +17,9 @@ import { dailyPrompt, PROMPT_DECKS } from '@/features/sanctuary/lib/prompts'
 import { buildMoodCalendar, computeStreak } from '@/features/sanctuary/lib/streak'
 import { useSanctuaryStore } from '@/features/sanctuary/store/useSanctuaryStore'
 import type { SanctuaryTab } from '@/features/sanctuary/components/SanctuaryPage'
+import BreathingOrb from '@/features/calm/components/BreathingOrb'
+import LetItDrift from '@/features/calm/components/LetItDrift'
+import LightJar from '@/features/calm/components/LightJar'
 
 export default function TodayTab({
   echoes,
@@ -163,6 +166,10 @@ export default function TodayTab({
         )}
       </Card>
 
+      {/* Pause: breath and release */}
+      <BreathingOrb />
+      <LetItDrift />
+
       {/* Forecast */}
       <Card className="md:col-span-3">
         <Eyebrow>Inner forecast · {WEEKDAYS[tomorrow.getDay()]}</Eyebrow>
@@ -234,6 +241,8 @@ export default function TodayTab({
           </div>
         </Link>
       </Card>
+
+      <LightJar echoes={echoes} onWrite={write} />
 
       {/* Mood calendar */}
       <Card className="md:col-span-6">

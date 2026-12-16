@@ -53,7 +53,7 @@ export default function SanctuaryPage() {
   }
 
   return (
-    <div className="h-dvh overflow-y-auto bg-oatmeal">
+    <div className="h-dvh overflow-y-auto">
       <header className="mx-auto flex max-w-5xl flex-col gap-6 px-5 pb-4 pt-5 sm:px-8 sm:pt-7">
         <div className="flex items-center gap-3 pr-14">
           <BackControl href="/" label="Ritual" className="-ml-3" />

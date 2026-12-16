@@ -19,7 +19,7 @@ export function Card({
   tone?: 'paper' | 'ink'
 }) {
   const tones = {
-    paper: 'border-charcoal/[0.08] bg-linen/45',
+    paper: 'border-charcoal/[0.08] bg-linen/50 backdrop-blur-md',
     ink: 'border-charcoal bg-charcoal text-oatmeal',
   }
   return (
