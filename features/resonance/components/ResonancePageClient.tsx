@@ -49,7 +49,7 @@ export default function ResonancePageClient({
   }
 
   return (
-    <div className="min-h-screen bg-oatmeal">
+    <div className="min-h-screen">
       {/* Header */}
       <div
         className="sticky top-0 z-20 flex items-center gap-4 border-b border-sage/15

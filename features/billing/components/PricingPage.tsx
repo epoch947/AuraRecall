@@ -48,7 +48,7 @@ export default function PricingPage() {
   const { checkout, pending, message, billingOff } = useCheckout()
 
   return (
-    <div className="h-dvh overflow-y-auto bg-oatmeal">
+    <div className="h-dvh overflow-y-auto">
       <div className="mx-auto max-w-5xl px-5 pb-24 pt-5 sm:px-8">
         <BackControl href="/sanctuary" label="Sanctuary" className="-ml-3" />
 

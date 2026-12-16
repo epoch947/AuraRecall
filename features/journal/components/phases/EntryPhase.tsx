@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useAuth, useClerk } from '@clerk/nextjs'
 import { useRitualStore } from '@/features/journal/store/useRitualStore'
 import { phaseVariants } from '@/features/journal/components/RitualContainer'
+import AuraField from '@/features/calm/components/AuraField'
 
 export default function EntryPhase() {
   const { advanceTo, viewArchive, injectDummyData, zenCompleted } = useRitualStore()
@@ -54,6 +55,9 @@ export default function EntryPhase() {
 
       {/* Gradient veil for legibility */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/50" />
+
+      {/* Touch the water: soft light follows the pointer, taps ripple outwards. */}
+      <AuraField variant="ripples" className="absolute inset-0" />
 
       {/* Scrollable foreground keeps the cinematic background fixed on compact screens. */}
       <div className="relative z-10 h-full touch-pan-y overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]">
