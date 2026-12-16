@@ -11,6 +11,7 @@ import { useTypewriter } from '@/features/journal/hooks/useTypewriter'
 import { formatWeatherContext } from '@/features/journal/lib/weather'
 import { phaseVariants } from '@/features/journal/components/RitualContainer'
 import BackControl from '@/features/navigation/components/BackControl'
+import { handleQuotaResponse, useUpgradeSheet } from '@/features/billing/usePlan'
 
 const LOADING_MESSAGES = [
   'Distilling the shape of your day…',
@@ -29,6 +30,8 @@ export default function VizLabPhase() {
   const [videoEnded, setVideoEnded] = useState(false)
   const [generationStatus, setGenerationStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [errorMessage, setErrorMessage] = useState('')
+  const [quotaBlocked, setQuotaBlocked] = useState(false)
+  const showUpgrade = useUpgradeSheet((s) => s.show)
   const [msgIndex, setMsgIndex] = useState(0)
   const hasAdvanced = useRef(false)
 
@@ -44,6 +47,7 @@ export default function VizLabPhase() {
   const requestEcho = useCallback(async () => {
     setGenerationStatus('loading')
     setErrorMessage('')
+    setQuotaBlocked(false)
 
     try {
       const response = await fetch('/api/generate-echo', {
@@ -55,6 +59,13 @@ export default function VizLabPhase() {
           isPublic: true,
         }),
       })
+      const quota = await handleQuotaResponse(response)
+      if (quota) {
+        setQuotaBlocked(true)
+        throw new Error(
+          'You have written a lot today. Your entry is safe — come back tomorrow, or continue with Aura+.',
+        )
+      }
       const payload: unknown = await response.json().catch(() => null)
 
       if (!response.ok) {
@@ -188,10 +199,10 @@ export default function VizLabPhase() {
             <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
               <button
                 type="button"
-                onClick={() => void requestEcho()}
+                onClick={() => (quotaBlocked ? showUpgrade('reflection') : void requestEcho())}
                 className="border border-sage/55 px-7 py-3 font-mono text-[10px] uppercase tracking-[0.25em] text-oatmeal transition-colors hover:bg-sage/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/70"
               >
-                Try Again
+                {quotaBlocked ? 'See Aura+' : 'Try Again'}
               </button>
               <BackControl
                 onClick={returnToWriting}

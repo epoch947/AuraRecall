@@ -22,9 +22,9 @@ export interface EchoGenerationResult {
   semanticColor: string | null
 }
 
-export function createMockEcho(): EchoGenerationResult {
+export function createMockEcho(withImage = true): EchoGenerationResult {
   return {
-    imageUrl: '/assets/4_1_runtime_cover_mock.jpg',
+    imageUrl: withImage ? '/assets/3_2.png' : null,
     insight: MOCK_INSIGHTS[Math.floor(Math.random() * MOCK_INSIGHTS.length)],
     semanticColor: null,
   }
@@ -32,6 +32,7 @@ export function createMockEcho(): EchoGenerationResult {
 
 export async function generateEcho(
   input: GenerateEchoRequest,
+  { withImage = true }: { withImage?: boolean } = {},
 ): Promise<{ result: EchoGenerationResult; generated: GeneratedEcho }> {
   const openai = getOpenAIClient()
   const completion = await openai.chat.completions.create({
@@ -46,6 +47,17 @@ export async function generateEcho(
   const generated = generatedEchoSchema.parse(
     JSON.parse(completion.choices[0].message.content ?? '{}'),
   )
+
+  if (!withImage) {
+    return {
+      generated,
+      result: {
+        imageUrl: null,
+        insight: generated.socraticQuestion,
+        semanticColor: generated.semanticColor,
+      },
+    }
+  }
 
   const imagePrompt =
     `A wide cinematic landscape representing the feeling of ${generated.keyword}. ` +

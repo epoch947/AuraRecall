@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import type { EchoData, EchoRecord, WeatherData } from '@/features/journal/contracts'
 import { isInlineImageDataUrl } from '@/features/journal/lib/imageData'
 import { formatWeatherContext } from '@/features/journal/lib/weather'
+import { mergeById } from '@/features/sanctuary/lib/archiveTransfer'
 
 export type { EchoData, EchoRecord, WeatherData } from '@/features/journal/contracts'
 
@@ -17,6 +18,8 @@ interface RitualState {
   echoData: EchoData | null
   zenCompleted: boolean
   pastEchoes: EchoRecord[]
+  activePrompt: { id: string; text: string } | null
+  entryMode: 'text' | 'voice'
 
   advanceTo: (phase: RitualPhase) => void
   setMoodText: (text: string) => void
@@ -30,6 +33,9 @@ interface RitualState {
   saveAndReset: () => void
   viewArchive: () => void
   injectDummyData: () => void
+  startWithPrompt: (prompt: { id: string; text: string } | null) => void
+  setEntryMode: (mode: 'text' | 'voice') => void
+  importEchoes: (records: EchoRecord[]) => number
 }
 
 const initialState = {
@@ -39,6 +45,8 @@ const initialState = {
   weatherData: null,
   echoData: null,
   zenCompleted: false,
+  activePrompt: null as { id: string; text: string } | null,
+  entryMode: 'text' as 'text' | 'voice',
 }
 
 function journalStorageName(authSubject: string | null): string {
@@ -62,6 +70,22 @@ export const useRitualStore = create<RitualState>()(
       resetRitual: () => set(initialState),
 
       viewArchive: () => set({ phase: 'ARCHIVE_GALLERY' }),
+
+      startWithPrompt: (activePrompt) =>
+        set((state) => ({
+          activePrompt,
+          phase: state.zenCompleted ? 'SAMPLING' : 'ZEN_TIMER',
+        })),
+      setEntryMode: (entryMode) => set({ entryMode }),
+      importEchoes: (records) => {
+        let added = 0
+        set((state) => {
+          const merged = mergeById(state.pastEchoes, records)
+          added = merged.length - state.pastEchoes.length
+          return { pastEchoes: merged }
+        })
+        return added
+      },
 
       injectDummyData: () =>
         set((state) => {
@@ -223,6 +247,8 @@ export const useRitualStore = create<RitualState>()(
                     ? null
                     : state.echoData.imageUrl,
                   insight: state.echoData.insight,
+                  ...(state.activePrompt ? { promptId: state.activePrompt.id } : {}),
+                  mode: state.entryMode,
                 },
               ]
             : state.pastEchoes

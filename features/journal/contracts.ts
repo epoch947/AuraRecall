@@ -46,10 +46,18 @@ export const generatedEchoSchema = z.object({
   keyword: z.string().trim().min(1).max(80),
 })
 
+export const visualMeterSchema = z.object({
+  included: z.boolean(),
+  remaining: z.number().int().nonnegative().nullable(),
+  resetsAt: z.string().nullable(),
+})
+export type VisualMeter = z.infer<typeof visualMeterSchema>
+
 export const echoGenerationResponseSchema = z.object({
   imageUrl: z.string().min(1).nullable(),
   insight: z.string().trim().min(1).max(500),
   semanticColor: semanticColorSchema.nullable(),
+  visual: visualMeterSchema.optional(),
 })
 
 export const echoGenerationErrorResponseSchema = z.object({
@@ -83,6 +91,7 @@ export interface EchoData {
   imageUrl: string | null
   insight: string
   semanticColor?: string | null
+  visual?: VisualMeter
 }
 
 export interface EchoRecord {
@@ -93,6 +102,8 @@ export interface EchoRecord {
   weather: string
   imageUrl: string | null
   insight: string
+  promptId?: string
+  mode?: 'text' | 'voice'
 }
 
 export type GenerateEchoRequest = z.infer<typeof generateEchoRequestSchema>

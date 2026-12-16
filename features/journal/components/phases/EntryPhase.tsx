@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Archive, Waves, Mail } from 'lucide-react'
+import { Archive, Waves, Mail, Sun, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { useAuth, useClerk } from '@clerk/nextjs'
 import { useRitualStore } from '@/features/journal/store/useRitualStore'
@@ -104,6 +104,20 @@ export default function EntryPhase() {
               >
                 {isSignedIn ? (zenCompleted ? 'Resume' : 'Begin') : 'Sign in to begin'}
               </motion.button>
+
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 2.6, duration: 0.8 }}
+              >
+                <Link
+                  href="/sanctuary"
+                  className="inline-flex items-center gap-2 font-serif text-sm italic text-linen/70 underline-offset-4 transition-colors hover:text-linen hover:underline"
+                >
+                  <Sun size={13} strokeWidth={1.5} />
+                  or visit your Sanctuary
+                </Link>
+              </motion.div>
             </div>
           </div>
 
@@ -117,6 +131,16 @@ export default function EntryPhase() {
                        sm:absolute sm:bottom-10 sm:left-1/2 sm:w-auto sm:-translate-x-1/2
                        sm:flex-nowrap sm:gap-8 sm:px-0"
           >
+            <Link
+              href="/sanctuary"
+              className="flex items-center gap-2 font-mono text-[10px]
+                         text-oatmeal/60 hover:text-oatmeal
+                         tracking-[0.35em] uppercase transition-colors duration-500"
+            >
+              <Sun size={11} strokeWidth={1.5} />
+              Sanctuary
+            </Link>
+
             <Link
               href="/resonance"
               className="flex items-center gap-2 font-mono text-[10px]
@@ -146,6 +170,16 @@ export default function EntryPhase() {
             >
               <Mail size={11} strokeWidth={1.5} />
               Inbox
+            </Link>
+
+            <Link
+              href="/pricing"
+              className="flex items-center gap-2 font-mono text-[10px]
+                         text-oatmeal/40 hover:text-oatmeal/80
+                         tracking-[0.35em] uppercase transition-colors duration-500"
+            >
+              <Sparkles size={11} strokeWidth={1.5} />
+              Aura+
             </Link>
           </motion.nav>
         </div>

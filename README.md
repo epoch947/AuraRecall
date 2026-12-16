@@ -44,9 +44,23 @@ Primary keys use native PostgreSQL UUIDs, timestamps use `timestamptz`, and data
 
 Migration `002_legacy_prisma_compatibility.sql` temporarily exposes writable legacy views for the currently deployed Prisma build. Both old and new application versions therefore use the native tables as a single source of truth during cutover. Remove those views in a follow-up migration only after the refactored application is deployed everywhere.
 
+## Aura+
+
+Membership, metering, and every paid feature are described in [`docs/aura-plus.md`](docs/aura-plus.md). `features/billing/plans.ts` is the single source of truth for what each plan includes. Server routes meter usage atomically in `usage_counters`; Stripe runs over REST with verified, idempotent webhooks.
+
+| Table             | Purpose                                                     |
+| ----------------- | ----------------------------------------------------------- |
+| `subscriptions`   | Aura+ plan, provider ids, status, and renewal date per user |
+| `usage_counters`  | Per-user, per-feature, per-period metered usage             |
+| `vault_snapshots` | End-to-end encrypted archive backups (ciphertext only)      |
+| `billing_events`  | Idempotency ledger for Stripe webhooks                      |
+
 ## Routes
 
 - `/` — journaling ritual
+- `/sanctuary` — daily home: prompts, streak, colour calendar, insights, AI companion, capsules, vault
+- `/pricing` — Free vs Aura+
+- `/book` — printable Echo Book
 - `/debug` — individual ritual phases for development
 - `/resonance` — pseudonymous public echo pool
 - `/sign-in` and `/sign-up` — Clerk authentication flows

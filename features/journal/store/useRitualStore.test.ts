@@ -69,3 +69,42 @@ describe('ritual navigation', () => {
     expect(state.echoData).toBeNull()
   })
 })
+
+describe('sanctuary integration', () => {
+  beforeEach(() => {
+    useRitualStore.setState({ pastEchoes: [] })
+    useRitualStore.getState().resetRitual()
+  })
+
+  it('starts a ritual from a prompt and records the prompt and voice mode on the saved echo', () => {
+    const store = useRitualStore.getState()
+    store.startWithPrompt({ id: 'still-water:0', text: 'What did your body know today?' })
+    expect(useRitualStore.getState().phase).toBe('ZEN_TIMER')
+
+    store.markZenCompleted()
+    store.setEntryMode('voice')
+    store.setMoodText('My shoulders knew before I did.')
+    store.setEchoData(echo)
+    store.saveAndReset()
+
+    const [saved] = useRitualStore.getState().pastEchoes
+    expect(saved).toMatchObject({ promptId: 'still-water:0', mode: 'voice' })
+    expect(useRitualStore.getState().activePrompt).toBeNull()
+    expect(useRitualStore.getState().entryMode).toBe('text')
+  })
+
+  it('imports archives without duplicating existing echoes', () => {
+    const record = {
+      id: 'a',
+      createdAt: '2026-01-01T00:00:00Z',
+      originalText: 'x',
+      semanticColor: '#ccc',
+      weather: 'Clear',
+      imageUrl: null,
+      insight: 'q',
+    }
+    expect(useRitualStore.getState().importEchoes([record])).toBe(1)
+    expect(useRitualStore.getState().importEchoes([record, { ...record, id: 'b' }])).toBe(1)
+    expect(useRitualStore.getState().pastEchoes.map((e) => e.id)).toEqual(['a', 'b'])
+  })
+})
