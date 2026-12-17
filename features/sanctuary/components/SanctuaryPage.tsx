@@ -3,21 +3,23 @@
 import { useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookHeart, Hourglass, KeyRound, MessageCircleHeart, Sun } from 'lucide-react'
+import { BookHeart, Hourglass, KeyRound, LifeBuoy, MessageCircleHeart, Sun } from 'lucide-react'
 import { usePlan, useUpgradeSheet } from '@/features/billing/usePlan'
 import { useRitualStore } from '@/features/journal/store/useRitualStore'
 import BackControl from '@/features/navigation/components/BackControl'
 import { PlusPill } from '@/features/sanctuary/components/ui'
 import TodayTab from '@/features/sanctuary/components/TodayTab'
 import InsightsTab from '@/features/sanctuary/components/InsightsTab'
-import CompanionTab from '@/features/sanctuary/components/CompanionTab'
+import CoachTab from '@/features/sanctuary/components/CoachTab'
 import CapsulesTab from '@/features/sanctuary/components/CapsulesTab'
 import KeepTab from '@/features/sanctuary/components/KeepTab'
+import LibraryTab from '@/features/sanctuary/components/LibraryTab'
 
 const TABS = [
   { id: 'today', label: 'Today', icon: Sun },
   { id: 'insights', label: 'Insights', icon: BookHeart },
-  { id: 'ask', label: 'Ask', icon: MessageCircleHeart },
+  { id: 'ask', label: 'Coach', icon: MessageCircleHeart },
+  { id: 'library', label: 'Library', icon: LifeBuoy },
   { id: 'capsules', label: 'Capsules', icon: Hourglass },
   { id: 'keep', label: 'Keep', icon: KeyRound },
 ] as const
@@ -93,7 +95,7 @@ export default function SanctuaryPage() {
               role="tab"
               aria-selected={tab === id}
               onClick={() => selectTab(id)}
-              className={`relative flex shrink-0 items-center gap-2 px-2.5 py-3.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors sm:px-3 sm:tracking-[0.25em] ${
+              className={`relative flex shrink-0 items-center gap-2 px-[7px] py-3.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors sm:px-3 sm:tracking-[0.25em] ${
                 tab === id ? 'text-charcoal' : 'text-charcoal/40 hover:text-charcoal/70'
               }`}
             >
@@ -102,7 +104,7 @@ export default function SanctuaryPage() {
               {tab === id && (
                 <motion.span
                   layoutId="tab-underline"
-                  className="absolute inset-x-2.5 -bottom-px h-px bg-charcoal sm:inset-x-3"
+                  className="absolute inset-x-[7px] -bottom-px h-px bg-charcoal sm:inset-x-3"
                 />
               )}
             </button>
@@ -141,7 +143,8 @@ export default function SanctuaryPage() {
         >
           {tab === 'today' && <TodayTab echoes={echoes} onNavigate={selectTab} />}
           {tab === 'insights' && <InsightsTab echoes={echoes} />}
-          {tab === 'ask' && <CompanionTab echoes={echoes} />}
+          {tab === 'ask' && <CoachTab echoes={echoes} />}
+          {tab === 'library' && <LibraryTab echoes={echoes} />}
           {tab === 'capsules' && <CapsulesTab />}
           {tab === 'keep' && <KeepTab echoes={echoes} />}
         </motion.div>

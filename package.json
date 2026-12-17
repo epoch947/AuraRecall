@@ -16,10 +16,14 @@
     "db:status": "node scripts/db-migrate.mjs status",
     "db:migrate": "node scripts/db-migrate.mjs migrate",
     "db:smoke": "node scripts/db-smoke.mjs",
+    "library:ingest": "tsx scripts/library-ingest.ts",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.7.6",
+    "@langchain/core": "^1.5.6",
+    "@langchain/langgraph": "^1.8.1",
+    "@langchain/openai": "^1.9.0",
     "framer-motion": "^11.18.2",
     "html-to-image": "^1.11.13",
     "lucide-react": "^0.475.0",
@@ -49,6 +53,7 @@
     "prettier": "^3.9.6",
     "puppeteer": "^25.8.0",
     "tailwindcss": "^3.4.17",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^3.2.7"
   },

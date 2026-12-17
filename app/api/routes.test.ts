@@ -20,7 +20,6 @@ vi.mock('@/server/ai/echoService', async (original) => ({
 }))
 
 const echoRoute = await import('./generate-echo/route')
-const companionRoute = await import('./companion/route')
 const transcribeRoute = await import('./transcribe/route')
 const vaultRoute = await import('./vault/route')
 const kindredRoute = await import('./kindred/route')
@@ -110,31 +109,6 @@ describe('POST /api/generate-echo', () => {
       code: 'QUOTA_EXCEEDED',
       feature: 'reflection',
     })
-  })
-})
-
-describe('POST /api/companion', () => {
-  const question = {
-    question: 'Why do Sundays feel heavy?',
-    excerpts: [{ date: '2026-12-13', text: 'Sunday again, the quiet before the week.' }],
-  }
-
-  it('gives free writers three answers, then asks for Aura+', async () => {
-    await signIn()
-    vi.stubEnv('USE_MOCK_API', 'true')
-    for (let i = 0; i < 3; i++) {
-      const body = await (await companionRoute.POST(json(question))).json()
-      expect(body.citedDates).toEqual(['2026-12-13'])
-    }
-    const refused = await companionRoute.POST(json(question))
-    expect(refused.status).toBe(402)
-    expect((await refused.json()).error.resetsAt).toBeNull()
-  })
-
-  it('rejects oversized context', async () => {
-    await signIn('PLUS')
-    const excerpts = Array.from({ length: 9 }, () => question.excerpts[0])
-    expect((await companionRoute.POST(json({ ...question, excerpts }))).status).toBe(400)
   })
 })
 

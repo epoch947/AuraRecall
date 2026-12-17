@@ -23,6 +23,9 @@ export const FEATURES = [
   'capsules',
   'kindred',
   'premiumPrompts',
+  'libraryPicks',
+  'triggers',
+  'sessionPrep',
 ] as const
 export type Feature = (typeof FEATURES)[number]
 
@@ -53,6 +56,10 @@ export const PLAN_CATALOG: Record<PlanId, Record<Feature, Quota>> = {
     capsules: q(1),
     kindred: q(1),
     premiumPrompts: q(0),
+    libraryPicks: q(0),
+    // The limit is how many trigger patterns are shown.
+    triggers: q(1),
+    sessionPrep: q(0),
   },
   PLUS: {
     visualEcho: q(60, 'month'),
@@ -68,6 +75,9 @@ export const PLAN_CATALOG: Record<PlanId, Record<Feature, Quota>> = {
     capsules: q(null),
     kindred: q(8),
     premiumPrompts: q(null),
+    libraryPicks: q(null),
+    triggers: q(null),
+    sessionPrep: q(null),
   },
 }
 

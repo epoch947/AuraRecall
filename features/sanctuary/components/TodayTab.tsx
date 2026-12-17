@@ -18,6 +18,7 @@ import { buildMoodCalendar, computeStreak } from '@/features/sanctuary/lib/strea
 import { useSanctuaryStore } from '@/features/sanctuary/store/useSanctuaryStore'
 import type { SanctuaryTab } from '@/features/sanctuary/components/SanctuaryPage'
 import BreathingOrb from '@/features/calm/components/BreathingOrb'
+import IntentionsCard from '@/features/sanctuary/components/IntentionsCard'
 import LetItDrift from '@/features/calm/components/LetItDrift'
 import LightJar from '@/features/calm/components/LightJar'
 
@@ -165,6 +166,8 @@ export default function TodayTab({
           </button>
         )}
       </Card>
+
+      <IntentionsCard />
 
       {/* Pause: breath and release */}
       <BreathingOrb />

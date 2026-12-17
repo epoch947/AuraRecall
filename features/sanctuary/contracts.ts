@@ -1,27 +1,5 @@
 import { z } from 'zod'
 
-export const COMPANION_MAX_EXCERPTS = 8
-
-export const companionRequestSchema = z.object({
-  question: z.string().trim().min(3).max(500),
-  excerpts: z
-    .array(
-      z.object({
-        date: z.string().trim().min(1).max(40),
-        text: z.string().trim().min(1).max(1200),
-        insight: z.string().trim().max(500).optional(),
-      }),
-    )
-    .max(COMPANION_MAX_EXCERPTS),
-})
-export type CompanionRequest = z.infer<typeof companionRequestSchema>
-
-export const companionResponseSchema = z.object({
-  answer: z.string().trim().min(1).max(1500),
-  citedDates: z.array(z.string().max(40)).max(COMPANION_MAX_EXCERPTS).default([]),
-})
-export type CompanionResponse = z.infer<typeof companionResponseSchema>
-
 export const MAX_AUDIO_BYTES = 10 * 1024 * 1024
 export const transcriptionResponseSchema = z.object({ text: z.string() })
 
@@ -44,3 +22,18 @@ export const vaultSnapshotSchema = vaultUploadSchema.extend({
   updatedAt: z.string(),
 })
 export type VaultSnapshotResponse = z.infer<typeof vaultSnapshotSchema>
+
+/* ---------- Coping Library ---------- */
+
+export const librarySearchQuerySchema = z.string().trim().min(1).max(200)
+
+export const libraryResultSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  heading: z.string(),
+  excerpt: z.string(),
+  source: z.string(),
+  score: z.number(),
+})
+export type LibraryResultDTO = z.infer<typeof libraryResultSchema>
+export const librarySearchResponseSchema = z.object({ results: z.array(libraryResultSchema) })
