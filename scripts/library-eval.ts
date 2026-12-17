@@ -107,10 +107,10 @@ const RETIRED_HELD_OUT: EvalCase[] = [
 EVAL_CASES.push(...RETIRED_HELD_OUT)
 
 /**
- * Second held-out set, written before the tie-break, contraction and "angry" changes
- * and never tuned against: it checks those changes generalise.
+ * Second held-out set, written before the tie-break, contraction and "angry" changes.
+ * Retired to the evaluation set once "numb" and "dizzy" content was written for two of it.
  */
-export const HELD_OUT: EvalCase[] = [
+const RETIRED_HELD_OUT_2: EvalCase[] = [
   { question: "I'm fuming and want to throw something", good: ['anger-pause'] },
   {
     question: "I can't stop comparing myself to everyone and feeling worthless",
@@ -128,6 +128,26 @@ export const HELD_OUT: EvalCase[] = [
     question: 'my thoughts are racing and I feel dizzy and shaky',
     good: ['box-breathing', 'longer-exhale', 'grounding-5-4-3-2-1'],
   },
+]
+EVAL_CASES.push(...RETIRED_HELD_OUT_2)
+
+/**
+ * Third held-out set, written before the "numb" and "dizzy" content and never tuned
+ * against. It paraphrases both on purpose ("flat", "light-headed") with words the
+ * new content avoids, so it checks meaning, not shared words.
+ */
+export const HELD_OUT: EvalCase[] = [
+  {
+    question: "everything feels flat and I don't care about anything",
+    good: ['behavioural-activation', 'one-tiny-task'],
+  },
+  {
+    question: 'I get light-headed and my legs go weak when I am stressed',
+    good: ['box-breathing', 'longer-exhale', 'grounding-5-4-3-2-1'],
+  },
+  { question: "I'm irritated with everyone today", good: ['anger-pause'] },
+  { question: 'I keep scrolling on my phone until 3am', good: ['screen-curfew'] },
+  { question: "I don't know why I'm so upset", good: ['name-the-feeling'] },
 ]
 
 async function score(db: EvalDatabase, embed: Embedder, label: string, cases: EvalCase[]) {
@@ -147,11 +167,12 @@ async function score(db: EvalDatabase, embed: Embedder, label: string, cases: Ev
 }
 
 /**
- * Regression floor, measured on real Postgres (`library:eval:pg`): 15/15 tuned after the
- * IDF cut and template cleanup, 3/5 on the second held-out set. Raise it when content
- * improves; a change that lowers either score should not ship.
+ * Regression floor, measured on real Postgres (`library:eval:pg`): 20/20 tuned after the
+ * "numb" and "dizzy" content. The held-out floor is the third set's baseline (2/5,
+ * unchanged by that content: it paraphrases), not the second set's 3/5. Raise it when
+ * content improves; a change that lowers either score should not ship.
  */
-const FLOOR = { tuned: 15, heldOut: 3 }
+const FLOOR = { tuned: 20, heldOut: 2 }
 const MUST_BE_FIRST = { question: EVAL_CASES[0].question, slug: 'self-compassion-break' }
 
 async function main() {
