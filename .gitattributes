@@ -1,0 +1,8 @@
+# Keep LF everywhere (Prettier and the repo use LF), even with core.autocrlf on Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.mp4 binary
+*.ico binary
+*.woff2 binary

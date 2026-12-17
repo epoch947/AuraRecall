@@ -5,7 +5,7 @@ import { database, mockPoolModule } from '@/test/mockPool'
 import { LIBRARY, librarySlugs } from '@/features/sanctuary/library/catalog'
 import { chunkEntry } from '@/server/library/chunk'
 import { hashEmbedding, type Embedder } from '@/server/ai/embeddings'
-import { hybridSearch, ingestChunks } from '@/server/library/store'
+import { hybridSearch, ingestChunks, rankTechniques } from '@/server/library/store'
 
 vi.mock('@/server/db/pool', () => mockPoolModule())
 const session: { user: ReturnType<typeof testUser> | null } = { user: null }
@@ -43,11 +43,44 @@ describe('catalog', () => {
   })
 })
 
+describe('in your own words', () => {
+  it('gives every technique a few distinct first-person phrasings people actually use', () => {
+    const seen = new Set<string>()
+    for (const entry of LIBRARY) {
+      expect(entry.soundsLike.length, entry.slug).toBeGreaterThanOrEqual(3)
+      expect(entry.soundsLike.length, entry.slug).toBeLessThanOrEqual(6)
+      for (const phrase of entry.soundsLike) {
+        expect(phrase, entry.slug).toMatch(
+          /^(I|I'm|I've|I'd|My|Everything|Nothing|Every|There|It|Why)\b/,
+        )
+        expect(phrase.length, entry.slug).toBeLessThanOrEqual(90)
+        expect(seen.has(phrase.toLowerCase()), phrase).toBe(false)
+        seen.add(phrase.toLowerCase())
+      }
+    }
+  })
+
+  it('ranks self-compassion first for "never good enough", by matching the user\'s phrasing', async () => {
+    const db = await createTestDatabase()
+    try {
+      await ingestChunks(db.executor, LIBRARY.flatMap(chunkEntry), hashEmbedder)
+      const question = 'I feel like everything I do is never good enough'
+      const [vector] = await hashEmbedder([question])
+      const [top] = await rankTechniques(db.executor, vector, question, 3)
+      expect(top.slug).toBe('self-compassion-break')
+      expect(top.heading).toBe('In your words')
+    } finally {
+      await db.close()
+    }
+  })
+})
+
 describe('chunking', () => {
   it('splits an entry into titled sections that keep their source', () => {
     const entry = LIBRARY.find((e) => e.slug === 'box-breathing')!
     const chunks = chunkEntry(entry)
-    expect(chunks.map((c) => c.heading)).toEqual(['Overview', 'Steps'])
+    expect(chunks.map((c) => c.heading)).toEqual(['Overview', 'Steps', 'In your words'])
+    expect(chunks[2].content).toContain(entry.soundsLike[0])
     for (const chunk of chunks) {
       expect(chunk.slug).toBe('box-breathing')
       expect(chunk.content.startsWith('Box breathing')).toBe(true)

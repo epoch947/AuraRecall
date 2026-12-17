@@ -2,7 +2,7 @@ import 'server-only'
 
 import { resolveEmbedder, type Embedder } from '@/server/ai/embeddings'
 import { getPool } from '@/server/db/pool'
-import { hybridSearch } from '@/server/library/store'
+import { rankTechniques } from '@/server/library/store'
 
 export interface LibraryResult {
   slug: string
@@ -23,18 +23,13 @@ export async function searchLibrary(
   embed: Embedder = resolveEmbedder(),
 ): Promise<LibraryResult[]> {
   const [embedding] = await embed([query])
-  const hits = await hybridSearch(getPool(), embedding, query, limit * 3)
-  const best = new Map<string, LibraryResult>()
-  for (const hit of hits) {
-    if (best.has(hit.slug)) continue
-    best.set(hit.slug, {
-      slug: hit.slug,
-      title: hit.title,
-      heading: hit.heading,
-      excerpt: excerpt(hit.content),
-      source: hit.sourceName,
-      score: hit.score,
-    })
-  }
-  return [...best.values()].slice(0, limit)
+  const hits = await rankTechniques(getPool(), embedding, query, limit)
+  return hits.map((hit) => ({
+    slug: hit.slug,
+    title: hit.title,
+    heading: hit.heading,
+    excerpt: excerpt(hit.content),
+    source: hit.sourceName,
+    score: hit.score,
+  }))
 }

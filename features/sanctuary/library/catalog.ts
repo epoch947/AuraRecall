@@ -21,6 +21,8 @@ export interface LibraryEntry {
   title: string
   summary: string
   whenToUse: string
+  /** How people describe this moment in their own words; indexed so search matches them. */
+  soundsLike: string[]
   steps: string[]
   tags: LibraryTag[]
   minutes: number
@@ -42,6 +44,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Box breathing',
     summary: 'An even, four-sided breath that gives a busy mind something steady to follow.',
     whenToUse: 'Before a hard conversation, when your chest feels tight, or when stress spikes.',
+    soundsLike: [
+      "My heart is pounding and I can't calm down",
+      'I need to steady myself before I walk in',
+      "I'm so wound up I can't think straight",
+    ],
     steps: [
       'Breathe in through your nose for a count of four.',
       'Hold gently for four.',
@@ -57,6 +64,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Longer out-breath',
     summary: 'Making the out-breath longer than the in-breath is a simple way to slow down.',
     whenToUse: 'When you feel wound up and cannot sit still, or before sleep.',
+    soundsLike: [
+      'My breathing feels fast and shallow',
+      "I'm too tense to slow down",
+      'I need to calm my body down quickly',
+    ],
     steps: [
       'Breathe in for a count of four.',
       'Breathe out for a count of six, as if through a straw.',
@@ -72,6 +84,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: '5-4-3-2-1 grounding',
     summary: 'Using your senses to bring attention back to the room you are in.',
     whenToUse: 'When thoughts race ahead or you feel far away from the moment.',
+    soundsLike: [
+      "I feel like I'm spiralling and can't come back",
+      'Everything feels unreal and far away',
+      "I'm panicking and need to get back into the room",
+    ],
     steps: [
       'Notice five things you can see.',
       'Notice four things you can touch.',
@@ -88,6 +105,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Name the feeling',
     summary: 'Putting a precise word to an emotion can make it feel more manageable.',
     whenToUse: 'When a feeling is loud but blurry: "bad", "off", "too much".',
+    soundsLike: [
+      "I feel bad but I can't say why",
+      "I'm just off today and don't know what it is",
+      "There's a big feeling I can't put a name to",
+    ],
     steps: [
       'Pause and ask: what am I feeling right now?',
       'Try a more exact word: disappointed, embarrassed, lonely, uneasy, proud.',
@@ -103,6 +125,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Reframe a thought',
     summary: 'Gently checking a harsh thought and finding a more balanced way to see it.',
     whenToUse: 'When one thought keeps replaying, especially "always", "never" or "should".',
+    soundsLike: [
+      'I always mess everything up',
+      "I'm sure everyone thinks I'm useless",
+      'I should be further along by now',
+    ],
     steps: [
       'Write the thought down exactly as it sounds.',
       'Ask what evidence supports it and what does not.',
@@ -118,6 +145,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Thought record',
     summary: 'A short written record that links a situation, a thought, a feeling and a response.',
     whenToUse: 'When the same kind of situation keeps leaving you feeling low or tense.',
+    soundsLike: [
+      'My mind jumps straight to the worst conclusion',
+      "I keep believing a thought I know isn't fair",
+      'I want to untangle why I reacted so strongly',
+    ],
     steps: [
       'Note the situation: where, when, who.',
       'Note the automatic thought that showed up.',
@@ -134,6 +166,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Worry time',
     summary: 'Postponing worries to a set, short window so they do not take over the whole day.',
     whenToUse: 'When worries arrive all day long and pull you away from what you are doing.',
+    soundsLike: [
+      "I can't stop thinking about what might happen",
+      'My worries follow me around all day',
+      "I'm worrying about things that haven't happened yet",
+    ],
     steps: [
       'Choose a 15-minute slot each day, not close to bedtime.',
       'When a worry appears, jot it down and tell yourself it can wait.',
@@ -149,6 +186,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Problem-solving steps',
     summary: 'Turning a worry you can act on into a few concrete options.',
     whenToUse: 'When a practical problem keeps you up, such as a bill, a deadline or a hard email.',
+    soundsLike: [
+      "I have a real problem and don't know where to start",
+      "There are too many options and I'm stuck",
+      'I keep going round a decision without making it',
+    ],
     steps: [
       'Describe the problem in one sentence.',
       'List every possible option, without judging them yet.',
@@ -165,6 +207,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Plan one rewarding activity',
     summary: 'Doing small, meaningful things can lift mood even before motivation arrives.',
     whenToUse: 'When everything feels flat and you are waiting to "feel like it".',
+    soundsLike: [
+      "I've stopped doing the things I used to enjoy",
+      "I just lie in bed and can't get going",
+      'Nothing feels worth doing lately',
+    ],
     steps: [
       'List a few activities that used to give you pleasure or a sense of achievement.',
       'Pick one that takes under 20 minutes.',
@@ -180,6 +227,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'One tiny task',
     summary: 'Shrinking a task until it feels almost too easy to skip.',
     whenToUse: 'When a to-do list feels like a wall and you cannot start.',
+    soundsLike: [
+      'My to-do list is so big I freeze',
+      "I can't even start the first thing",
+      'Everything feels like too much effort today',
+    ],
     steps: [
       'Choose one task that has been hanging over you.',
       'Make the first step tiny: open the file, put on your shoes, write one line.',
@@ -195,6 +247,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Movement snack',
     summary: 'A few minutes of movement to shift energy and mood.',
     whenToUse: 'After long sitting, when restless, or when your head feels foggy.',
+    soundsLike: [
+      "I've been sitting all day and feel sluggish",
+      'My body feels stiff and restless',
+      'I need to shake off a heavy mood',
+    ],
     steps: [
       'Stand up and stretch your arms overhead.',
       'Walk briskly for five minutes, indoors or out.',
@@ -210,6 +267,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Nature break',
     summary: 'Spending a little time with greenery, sky or water to reset attention.',
     whenToUse: 'When you feel boxed in or mentally tired.',
+    soundsLike: [
+      "I've been stuck inside and feel trapped",
+      'I need some fresh air and space',
+      'My head feels cluttered from screens',
+    ],
     steps: [
       'Step outside or sit by a window with a view of sky or plants.',
       'Look for three details you would usually miss.',
@@ -225,6 +287,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Progressive muscle relaxation',
     summary: 'Tensing and releasing muscle groups to notice and let go of tension.',
     whenToUse: 'When stress shows up in your body: jaw, shoulders, fists.',
+    soundsLike: [
+      'My shoulders and jaw are always tense',
+      'I carry stress in my body',
+      "I'm physically wound up and can't relax",
+    ],
     steps: [
       'Sit or lie comfortably.',
       'Tense your feet for five seconds, then release for ten.',
@@ -240,6 +307,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Body scan',
     summary: 'Moving attention slowly through the body without trying to change anything.',
     whenToUse: 'When you feel disconnected, or as part of winding down.',
+    soundsLike: [
+      "I'm disconnected from my body",
+      'I need to wind down and notice how I feel',
+      "I'm restless and can't settle",
+    ],
     steps: [
       'Close your eyes or lower your gaze.',
       'Bring attention to your toes, then slowly upward.',
@@ -255,6 +327,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Sleep wind-down',
     summary: 'A short, repeatable routine that tells your body the day is ending.',
     whenToUse: 'When you cannot switch off at night or bedtime keeps drifting later.',
+    soundsLike: [
+      'I lie in bed with my mind racing',
+      "I can't fall asleep however tired I am",
+      'My thoughts get loud as soon as the lights go off',
+    ],
     steps: [
       'Dim the lights about an hour before bed.',
       'Put screens away 30 to 60 minutes before sleep.',
@@ -270,6 +347,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Steady wake-up time',
     summary: 'Getting up at the same time every day helps your body clock settle.',
     whenToUse: 'When sleep feels irregular or weekends throw you off.',
+    soundsLike: [
+      'My sleep is all over the place',
+      'I sleep in at weekends and feel worse',
+      "I'm tired all the time even after long nights",
+    ],
     steps: [
       'Choose a wake time you can keep seven days a week.',
       'Get daylight soon after waking.',
@@ -285,6 +367,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Screen curfew',
     summary: 'A gentle boundary for phones and feeds before sleep and first thing in the morning.',
     whenToUse: 'When scrolling keeps you up or sets an anxious tone for the day.',
+    soundsLike: [
+      'I scroll my phone in bed for hours',
+      "I can't put my phone down at night",
+      "I'm still on screens right before I sleep",
+    ],
     steps: [
       'Pick a time each evening when screens go away.',
       'Charge your phone outside the bedroom.',
@@ -300,6 +387,12 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Self-compassion break',
     summary: 'Three short phrases to meet a hard moment with kindness instead of criticism.',
     whenToUse: 'When you are being hard on yourself after a mistake or a setback.',
+    soundsLike: [
+      'I never feel good enough, whatever I do',
+      "I'm so hard on myself all the time",
+      "I'm my own harshest critic",
+      'I feel like a failure compared to everyone',
+    ],
     steps: [
       'Acknowledge it: "This is a moment of difficulty."',
       'Remember you are not alone: "Others feel this way too."',
@@ -315,6 +408,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Letter from a kind friend',
     summary: 'Writing to yourself in the voice of someone who cares about you.',
     whenToUse: 'When a harsh inner voice keeps repeating the same criticism.',
+    soundsLike: [
+      "My inner voice keeps telling me I'm not enough",
+      "I can't forgive myself for something I did",
+      "I talk to myself in a way I'd never talk to a friend",
+    ],
     steps: [
       'Think of something you judge yourself for.',
       'Imagine a friend who sees you clearly and kindly.',
@@ -330,6 +428,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Three good things',
     summary: 'Noting three things that went well and why, to balance where attention goes.',
     whenToUse: 'At the end of the day, especially after a day that felt mostly hard.',
+    soundsLike: [
+      'I only notice what went wrong',
+      'Every day feels grey and the same',
+      'I want to notice the good bits again',
+    ],
     steps: [
       'Write down three things that went well today, however small.',
       'For each, add a line on why it happened.',
@@ -344,6 +447,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Values check',
     summary: 'Reconnecting with what matters to you, to choose your next step.',
     whenToUse: 'When you feel stuck, pulled in many directions, or unsure why you bother.',
+    soundsLike: [
+      "I'm busy but it all feels pointless",
+      "I don't know what matters to me anymore",
+      "I feel like I'm living someone else's life",
+    ],
     steps: [
       'Name two or three values: kindness, curiosity, health, craft, family.',
       'Ask which one you want more of this week.',
@@ -359,6 +467,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Reach out to one person',
     summary: 'A small message to someone you trust can ease the weight of a hard day.',
     whenToUse: 'When you notice yourself withdrawing or feeling alone with something.',
+    soundsLike: [
+      'I feel lonely and cut off from people',
+      "I've pulled away from my friends lately",
+      "I haven't spoken to anyone properly in days",
+    ],
     steps: [
       'Think of one person who is usually kind to you.',
       'Send a short, low-pressure message: "Thinking of you, how are things?"',
@@ -374,6 +487,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'Pause before reacting',
     summary: 'Creating a gap between a strong feeling and what you say or do.',
     whenToUse: 'When irritation or anger is rising and you might say something you regret.',
+    soundsLike: [
+      "I'm furious and about to say something I'll regret",
+      'I lose my temper and regret it later',
+      'I can feel rage building in my body',
+    ],
     steps: [
       'Stop and take one slow breath.',
       'Step away for a few minutes if you can.',
@@ -389,6 +507,11 @@ export const LIBRARY: LibraryEntry[] = [
     title: 'When it feels like too much',
     summary: 'If you feel unsafe or overwhelmed, you deserve support from a person straight away.',
     whenToUse: 'When distress is intense, or thoughts of harming yourself appear.',
+    soundsLike: [
+      "I'm completely overwhelmed and can't cope",
+      'It all feels like too much right now',
+      "I don't feel safe with my own thoughts",
+    ],
     steps: [
       'If you are in immediate danger, contact your local emergency number.',
       'Call or message a crisis line; trained people are there to listen.',
