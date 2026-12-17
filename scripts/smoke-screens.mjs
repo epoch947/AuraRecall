@@ -99,6 +99,14 @@ for (const [device, viewport] of Object.entries(viewports)) {
       if (!/ask your archive/i.test(textOnPage))
         failures.push(`${device} ${route}: companion did not render`)
     }
+    if (name === 'landing' || name === 'sanctuary-keep') {
+      // The sister-app entry must open Aurum in a new tab, without leaking window.opener.
+      const links = await page.$$eval('a[href^="https://money.aurarecall.com"]', (els) =>
+        els.map((a) => ({ visible: a.offsetParent !== null, target: a.target, rel: a.rel })),
+      )
+      const ok = links.some((l) => l.visible && l.target === '_blank' && /noopener/.test(l.rel))
+      if (!ok) failures.push(`${device} ${route}: Aurum entry missing or unsafe`)
+    }
     await page.screenshot({
       path: path.join(outDir, `${device}-${name}.png`),
       fullPage: device === 'desktop' && name !== 'landing',
