@@ -64,11 +64,13 @@ export const LIBRARY: LibraryEntry[] = [
     slug: 'longer-exhale',
     title: 'Longer out-breath',
     summary: 'Making the out-breath longer than the in-breath is a simple way to slow down.',
-    whenToUse: 'When you feel wound up and cannot sit still, or before sleep.',
+    whenToUse:
+      'When you feel wound up and cannot sit still, or before sleep. If dizziness is new or severe, or comes with chest pain or fainting, get medical help first.',
     soundsLike: [
       'My breathing feels fast and shallow',
       "I'm too tense to slow down",
       'I need to calm my body down quickly',
+      'I feel dizzy and shaky when anxiety hits',
     ],
     steps: [
       'Breathe in for a count of four.',
@@ -212,6 +214,7 @@ export const LIBRARY: LibraryEntry[] = [
       "I've stopped doing the things I used to enjoy",
       "I just lie in bed and can't get going",
       'Nothing feels worth doing lately',
+      'I feel numb, like nothing reaches me',
     ],
     steps: [
       'List a few activities that used to give you pleasure or a sense of achievement.',

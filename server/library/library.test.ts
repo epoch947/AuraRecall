@@ -238,6 +238,39 @@ describe('query building', () => {
   })
 })
 
+describe('body and mood words', () => {
+  const BREATHE = ['box-breathing', 'longer-exhale', 'grounding-5-4-3-2-1']
+  it.each([
+    ['numb', ['behavioural-activation', 'one-tiny-task']],
+    ['dizzy', BREATHE],
+    ['shaky', BREATHE],
+  ])('a fitting technique uses the word "%s"', async (word, good) => {
+    const db = await createTestDatabase()
+    try {
+      await ingestChunks(db.executor, LIBRARY.flatMap(chunkEntry), hashEmbedder)
+      const { rows } = await db.executor.query<{ slug: string }>(
+        `SELECT DISTINCT slug FROM aura_library_chunks WHERE tsv @@ to_tsquery('english', $1)`,
+        [word],
+      )
+      expect(rows.map((r) => r.slug).filter((s) => good.includes(s)).length, word).toBeGreaterThan(
+        0,
+      )
+    } finally {
+      await db.close()
+    }
+  })
+
+  it('pairs any mention of dizziness with when to get medical help instead', () => {
+    for (const entry of LIBRARY) {
+      const describesDizziness = entry.soundsLike.some((p) => /dizz|faint/i.test(p))
+      if (describesDizziness) {
+        expect(entry.whenToUse, entry.slug).toMatch(/medical help|doctor|emergency/i)
+      }
+    }
+    expect(LIBRARY.some((e) => e.soundsLike.some((p) => /dizz/i.test(p)))).toBe(true)
+  })
+})
+
 describe('keyword terms', () => {
   it('drops words found in most chunks (an IDF cut) and keeps the telling ones', async () => {
     const { keywordTerms } = await import('@/server/library/store')
