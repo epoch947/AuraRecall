@@ -36,4 +36,8 @@ export const libraryResultSchema = z.object({
   score: z.number(),
 })
 export type LibraryResultDTO = z.infer<typeof libraryResultSchema>
-export const librarySearchResponseSchema = z.object({ results: z.array(libraryResultSchema) })
+export const librarySearchResponseSchema = z.object({
+  results: z.array(libraryResultSchema),
+  /** True when the search carried crisis language: show human help first. */
+  safety: z.boolean().default(false),
+})

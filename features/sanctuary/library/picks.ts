@@ -1,4 +1,5 @@
 import { moodFamily, type MoodFamily } from '@/features/sanctuary/lib/color'
+import { detectCrisisLanguage } from '@/features/sanctuary/lib/safety'
 import { LIBRARY, TAG_LABELS, type LibraryEntry, type LibraryTag } from './catalog'
 
 interface MoodEntry {
@@ -64,4 +65,17 @@ export function localLibrarySearch(query: string): LibraryEntry[] {
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score)
     .map((s) => s.entry)
+}
+
+/** The entry that sends people to a person, not a technique. */
+export const CRISIS_SLUG = 'when-it-feels-too-much'
+
+/**
+ * A search written in crisis language is answered with human help, not ranked:
+ * only the crisis entry, decided on the device, so the words need not be sent anywhere.
+ * Null for every other search.
+ */
+export function crisisSearch(query: string): LibraryEntry[] | null {
+  if (!detectCrisisLanguage(query)) return null
+  return LIBRARY.filter((e) => e.slug === CRISIS_SLUG)
 }
