@@ -60,6 +60,18 @@ describe('in your own words', () => {
     }
   })
 
+  it("keeps the phrase chunk to the person's own words, with no template wording", () => {
+    // A template like "This can help if you feel:" put "feel" in every phrase chunk,
+    // so most questions matched all of them and close calls went to a title word.
+    const words = (text: string) => new Set(text.toLowerCase().match(/[\p{L}']+/gu) ?? [])
+    for (const entry of LIBRARY) {
+      const chunk = chunkEntry(entry).find((c) => c.heading === 'In your words')!
+      const allowed = words(`${entry.title} In your words ${entry.soundsLike.join(' ')}`)
+      const extra = [...words(chunk.content)].filter((w) => !allowed.has(w))
+      expect(extra, entry.slug).toEqual([])
+    }
+  })
+
   it('ranks self-compassion first for "never good enough", by matching the user\'s phrasing', async () => {
     const db = await createTestDatabase()
     try {
@@ -223,6 +235,27 @@ describe('query building', () => {
       'I or so or angry or I or scream or they or gone or and or we or done',
     )
     expect(orQuery('I’m fine, it’s ok')).toBe('I or fine or it or ok')
+  })
+})
+
+describe('keyword terms', () => {
+  it('drops words found in most chunks (an IDF cut) and keeps the telling ones', async () => {
+    const { keywordTerms } = await import('@/server/library/store')
+    const db = await createTestDatabase()
+    try {
+      await ingestChunks(db.executor, LIBRARY.flatMap(chunkEntry), hashEmbedder)
+      // "feel" is in over half the library: matching it says nothing about which technique fits.
+      expect(
+        await keywordTerms(db.executor, 'I feel so alone, there is nobody I can talk to'),
+      ).toEqual(['alon', 'nobodi', 'talk'])
+      expect(await keywordTerms(db.executor, 'nothing I make is ever up to standard')).toEqual(
+        expect.arrayContaining(['make', 'standard']),
+      )
+      expect(await keywordTerms(db.executor, 'I feel')).toEqual([])
+      expect(await keywordTerms(db.executor, '  ')).toEqual([])
+    } finally {
+      await db.close()
+    }
   })
 })
 

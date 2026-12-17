@@ -48,6 +48,7 @@ export const LIBRARY: LibraryEntry[] = [
       "My heart is pounding and I can't calm down",
       'I need to steady myself before I walk in',
       "I'm so wound up I can't think straight",
+      'I feel panic rising before a big moment',
     ],
     steps: [
       'Breathe in through your nose for a count of four.',
@@ -393,6 +394,7 @@ export const LIBRARY: LibraryEntry[] = [
       "I'm so hard on myself all the time",
       "I'm my own harshest critic",
       'I feel like a failure compared to everyone',
+      'Nothing I do ever meets my own standards',
     ],
     steps: [
       'Acknowledge it: "This is a moment of difficulty."',
@@ -472,6 +474,7 @@ export const LIBRARY: LibraryEntry[] = [
       'I feel lonely and cut off from people',
       "I've pulled away from my friends lately",
       "I haven't spoken to anyone properly in days",
+      'I feel alone and need someone to talk to',
     ],
     steps: [
       'Think of one person who is usually kind to you.',

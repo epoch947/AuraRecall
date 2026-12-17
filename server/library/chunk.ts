@@ -23,11 +23,10 @@ export function chunkEntry(entry: LibraryEntry): LibraryChunk[] {
   const sections = [
     { heading: 'Overview', body: `${entry.summary} When to use it: ${entry.whenToUse}` },
     { heading: 'Steps', body: entry.steps.map((s, i) => `${i + 1}. ${s}`).join(' ') },
-    // People search in their own words, not in a technique's vocabulary.
-    {
-      heading: 'In your words',
-      body: `This can help if you feel: ${entry.soundsLike.join('. ')}.`,
-    },
+    // People search in their own words, not in a technique's vocabulary. Only their
+    // words: a template phrase ("if you feel…") would sit in every chunk and match
+    // every question, quietly deciding close calls.
+    { heading: 'In your words', body: `${entry.soundsLike.join('. ')}.` },
   ]
   return sections.map((section, position) => {
     const content = `${entry.title}. ${section.heading}: ${section.body}`
