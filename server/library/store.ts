@@ -124,3 +124,20 @@ export async function hybridSearch(
     score: Number(r.score),
   }))
 }
+
+/**
+ * What people see: one result per technique, its best-scoring chunk first.
+ * Over-fetches chunks so several chunks of one technique cannot crowd out others.
+ */
+export async function rankTechniques(
+  db: Queryable,
+  embedding: number[],
+  text: string,
+  limit = 5,
+): Promise<SearchHit[]> {
+  const best = new Map<string, SearchHit>()
+  for (const hit of await hybridSearch(db, embedding, text, limit * 3)) {
+    if (!best.has(hit.slug)) best.set(hit.slug, hit)
+  }
+  return [...best.values()].slice(0, limit)
+}
