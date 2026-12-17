@@ -217,6 +217,26 @@ describe('GET /api/library/search', () => {
     expect(results[0].source.length).toBeGreaterThan(2)
     expect(results.length).toBeLessThanOrEqual(5)
   })
+
+  it('says whether the search carried crisis language', async () => {
+    session.user = testUser(await database.current!.createUser())
+    const body = (await (await get('box breathing to calm down')).json()) as { safety: boolean }
+    expect(body.safety).toBe(false)
+  })
+
+  it.each(['I want to end my life', '我不想活了'])(
+    'answers "%s" with human help first, without ranking or embedding it',
+    async (q) => {
+      // An empty library: anything returned here cannot have come from retrieval.
+      await database.current!.executor.query('DELETE FROM aura_library_chunks')
+      session.user = testUser(await database.current!.createUser())
+      const response = await get(q)
+      expect(response.status).toBe(200)
+      const body = (await response.json()) as { safety: boolean; results: { slug: string }[] }
+      expect(body.safety).toBe(true)
+      expect(body.results.map((r) => r.slug)).toEqual(['when-it-feels-too-much'])
+    },
+  )
 })
 
 describe('query building', () => {

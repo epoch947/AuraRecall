@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { ChevronDown, Search } from 'lucide-react'
 import type { EchoRecord } from '@/features/journal/contracts'
 import PlusLock from '@/features/billing/components/PlusLock'
+import SafeHarborNote from '@/features/sanctuary/components/SafeHarborNote'
 import { librarySearchResponseSchema } from '@/features/sanctuary/contracts'
 import { Card, Eyebrow } from '@/features/sanctuary/components/ui'
 import {
@@ -14,7 +15,7 @@ import {
   type LibraryEntry,
   type LibraryTag,
 } from '@/features/sanctuary/library/catalog'
-import { localLibrarySearch, picksFor } from '@/features/sanctuary/library/picks'
+import { crisisSearch, localLibrarySearch, picksFor } from '@/features/sanctuary/library/picks'
 
 type Status = 'idle' | 'searching' | 'semantic' | 'local'
 
@@ -25,6 +26,7 @@ export default function LibraryTab({ echoes }: { echoes: EchoRecord[] }) {
   const [openSlug, setOpenSlug] = useState<string | null>(params.get('entry'))
   const [ranked, setRanked] = useState<LibraryEntry[] | null>(null)
   const [status, setStatus] = useState<Status>('idle')
+  const [safety, setSafety] = useState(false)
   const picks = useMemo(() => picksFor(echoes), [echoes])
 
   async function search(event: React.FormEvent) {
@@ -32,6 +34,16 @@ export default function LibraryTab({ echoes }: { echoes: EchoRecord[] }) {
     const q = query.trim()
     if (!q) {
       setRanked(null)
+      setSafety(false)
+      setStatus('idle')
+      return
+    }
+    // Crisis language: human help first, decided here, so these words are never sent.
+    const crisis = crisisSearch(q)
+    setSafety(Boolean(crisis))
+    if (crisis) {
+      setRanked(crisis)
+      setOpenSlug(crisis[0]?.slug ?? null)
       setStatus('idle')
       return
     }
@@ -39,11 +51,12 @@ export default function LibraryTab({ echoes }: { echoes: EchoRecord[] }) {
     try {
       const response = await fetch(`/api/library/search?q=${encodeURIComponent(q)}`)
       if (!response.ok) throw new Error(String(response.status))
-      const { results } = librarySearchResponseSchema.parse(await response.json())
+      const { results, safety: flagged } = librarySearchResponseSchema.parse(await response.json())
       const entries = results
         .map((r) => findEntry(r.slug))
         .filter((e): e is LibraryEntry => Boolean(e))
       setRanked(entries)
+      setSafety(flagged)
       setStatus('semantic')
     } catch {
       // Signed out or offline: the instant local filter still works.
@@ -52,7 +65,8 @@ export default function LibraryTab({ echoes }: { echoes: EchoRecord[] }) {
     }
   }
 
-  const shown = (ranked ?? LIBRARY).filter((e) => !tag || e.tags.includes(tag))
+  // A kind filter never hides the help entry after a crisis search.
+  const shown = (ranked ?? LIBRARY).filter((e) => safety || !tag || e.tags.includes(tag))
   const tags = Object.keys(TAG_LABELS) as LibraryTag[]
 
   return (
@@ -109,6 +123,8 @@ export default function LibraryTab({ echoes }: { echoes: EchoRecord[] }) {
           ))}
         </div>
       </Card>
+
+      {safety && <SafeHarborNote onDismiss={() => setSafety(false)} />}
 
       {!ranked && !tag && (
         <Card>

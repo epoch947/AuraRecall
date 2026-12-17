@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LIBRARY } from './catalog'
-import { localLibrarySearch, picksFor } from './picks'
+import { CRISIS_SLUG, crisisSearch, localLibrarySearch, picksFor } from './picks'
 
 const day = 86_400_000
 const now = new Date('2026-12-17T12:00:00Z')
@@ -44,5 +44,27 @@ describe('local search', () => {
     expect(localLibrarySearch('sleep').map((e) => e.slug)).toContain('sleep-wind-down')
     expect(localLibrarySearch('zzzz-nothing')).toEqual([])
     expect(localLibrarySearch('').length).toBe(LIBRARY.length)
+  })
+})
+
+describe('crisis language in a library search', () => {
+  it.each(['I want to end my life', 'thinking about suicide', '我不想活了', '有时候想伤害自己'])(
+    'answers "%s" with the human-help entry alone',
+    (query) => {
+      expect(crisisSearch(query)?.map((e) => e.slug)).toEqual([CRISIS_SLUG])
+    },
+  )
+
+  it.each(["I can't switch off at night", 'I feel overwhelmed at work', '工作压力好大'])(
+    'leaves an everyday search like "%s" to normal ranking',
+    (query) => {
+      expect(crisisSearch(query)).toBeNull()
+    },
+  )
+
+  it('points at a real entry that says to reach a person straight away', () => {
+    const entry = LIBRARY.find((e) => e.slug === CRISIS_SLUG)
+    expect(entry?.tags).toContain('support')
+    expect(entry?.steps.join(' ')).toMatch(/emergency/i)
   })
 })
