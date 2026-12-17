@@ -108,3 +108,39 @@ describe('sanctuary integration', () => {
     expect(useRitualStore.getState().pastEchoes.map((e) => e.id)).toEqual(['a', 'b'])
   })
 })
+
+describe('identity switching', () => {
+  const stored = (subject: string) =>
+    JSON.parse(localStorage.getItem(`aura-recall-echoes:${subject}`) ?? 'null')?.state?.pastEchoes
+  const record = (id: string) => ({
+    id,
+    createdAt: '2026-12-01T00:00:00.000Z',
+    originalText: 'kept',
+    semanticColor: '#8A9A7B',
+    weather: 'Clear',
+    imageUrl: null,
+    insight: 'Still here',
+  })
+
+  it('never overwrites the archive it is leaving or the one it is loading', async () => {
+    const { switchRitualStoreIdentity } = await import('./useRitualStore')
+    localStorage.setItem(
+      'aura-recall-echoes:user_a',
+      JSON.stringify({ state: { pastEchoes: [record('a1')] }, version: 1 }),
+    )
+    localStorage.setItem(
+      'aura-recall-echoes:signed-out',
+      JSON.stringify({ state: { pastEchoes: [record('s1')] }, version: 1 }),
+    )
+
+    await switchRitualStoreIdentity(null)
+    expect(useRitualStore.getState().pastEchoes.map((e) => e.id)).toEqual(['s1'])
+
+    await switchRitualStoreIdentity('user_a')
+    expect(useRitualStore.getState().pastEchoes.map((e) => e.id)).toEqual(['a1'])
+
+    await switchRitualStoreIdentity(null)
+    expect(stored('user_a').map((e: { id: string }) => e.id)).toEqual(['a1'])
+    expect(useRitualStore.getState().pastEchoes.map((e) => e.id)).toEqual(['s1'])
+  })
+})

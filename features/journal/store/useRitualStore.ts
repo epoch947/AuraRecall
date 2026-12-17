@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import type { EchoData, EchoRecord, WeatherData } from '@/features/journal/contracts'
 import { isInlineImageDataUrl } from '@/features/journal/lib/imageData'
 import { formatWeatherContext } from '@/features/journal/lib/weather'
+import { switchPersistedStore } from '@/features/identity/lib/persistedIdentity'
 import { mergeById } from '@/features/sanctuary/lib/archiveTransfer'
 
 export type { EchoData, EchoRecord, WeatherData } from '@/features/journal/contracts'
@@ -266,7 +267,8 @@ export const useRitualStore = create<RitualState>()(
 )
 
 export async function switchRitualStoreIdentity(authSubject: string | null): Promise<void> {
-  useRitualStore.setState({ ...initialState, pastEchoes: [] })
-  useRitualStore.persist.setOptions({ name: journalStorageName(authSubject) })
-  await useRitualStore.persist.rehydrate()
+  await switchPersistedStore(useRitualStore, journalStorageName(authSubject), {
+    ...initialState,
+    pastEchoes: [] as EchoRecord[],
+  })
 }
