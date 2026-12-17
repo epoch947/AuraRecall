@@ -147,11 +147,11 @@ async function score(db: EvalDatabase, embed: Embedder, label: string, cases: Ev
 }
 
 /**
- * Regression floor, measured on real Postgres (`library:eval:pg`) after the 2026-12-17
- * determinism fix: 12/15 tuned, 3/5 on the second held-out set. Raise it when content
+ * Regression floor, measured on real Postgres (`library:eval:pg`): 15/15 tuned after the
+ * IDF cut and template cleanup, 3/5 on the second held-out set. Raise it when content
  * improves; a change that lowers either score should not ship.
  */
-const FLOOR = { tuned: 12, heldOut: 3 }
+const FLOOR = { tuned: 15, heldOut: 3 }
 const MUST_BE_FIRST = { question: EVAL_CASES[0].question, slug: 'self-compassion-break' }
 
 async function main() {

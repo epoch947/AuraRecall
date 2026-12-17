@@ -85,6 +85,37 @@ export const orQuery = (text: string) =>
 /** Reciprocal-rank-fusion constant; 60 is the value from the original RRF paper. */
 const RRF_K = 60
 
+/** A word found in more than this share of chunks tells us nothing about which one fits. */
+export const COMMON_SHARE = 0.25
+
+/**
+ * The question's words worth matching on, as stemmed lexemes. Postgres full-text has
+ * no IDF, so a word in most chunks ("feel" in emotional writing) would count as much as
+ * a telling one ("talk", "standard"); this drops words above COMMON_SHARE, measured on
+ * the library itself so it adapts as content grows. The vector half still sees everything.
+ */
+export async function keywordTerms(db: Queryable, text: string): Promise<string[]> {
+  const words = orQuery(text)
+  if (!words) return []
+  const { rows } = (await db.query(
+    `WITH terms AS (
+       SELECT DISTINCT lexeme FROM unnest(to_tsvector('english', $1))
+     ), stats AS (
+       SELECT word, ndoc FROM ts_stat('SELECT tsv FROM aura_library_chunks')
+     ), total AS (
+       SELECT count(*)::float8 AS n FROM aura_library_chunks
+     )
+     SELECT t.lexeme FROM terms t LEFT JOIN stats s ON s.word = t.lexeme, total
+     WHERE COALESCE(s.ndoc, 0) <= total.n * $2
+     ORDER BY t.lexeme`,
+    [words, COMMON_SHARE],
+  )) as { rows: { lexeme: string }[] }
+  return rows.map((r) => r.lexeme)
+}
+
+/** "alon | talk" for to_tsquery('simple', …): lexemes are already stemmed, so no config re-stems them. */
+const anyOf = (lexemes: string[]) => lexemes.map((l) => `'${l.replace(/'/g, "''")}'`).join(' | ')
+
 /**
  * Hybrid retrieval: rank by cosine distance and by full-text relevance
  * separately (ties broken by id, so the result never depends on storage order),
@@ -97,13 +128,14 @@ export async function hybridSearch(
   text: string,
   limit = 5,
 ): Promise<SearchHit[]> {
+  const terms = await keywordTerms(db, text)
   const { rows } = (await db.query(
     `WITH semantic AS (
        SELECT id, row_number() OVER (ORDER BY embedding <=> $1::vector, id) AS rank
        FROM aura_library_chunks ORDER BY embedding <=> $1::vector, id LIMIT $3 * 4
      ), fulltext AS (
        SELECT c.id, row_number() OVER (ORDER BY ts_rank_cd(c.tsv, q) DESC, c.id) AS rank
-       FROM aura_library_chunks c, websearch_to_tsquery('english', $2) q
+       FROM aura_library_chunks c, to_tsquery('simple', NULLIF($2, '')) q
        WHERE c.tsv @@ q ORDER BY ts_rank_cd(c.tsv, q) DESC, c.id LIMIT $3 * 4
      )
      SELECT c.id, c.slug, c.title, c.heading, c.content, c.source_name,
@@ -111,7 +143,7 @@ export async function hybridSearch(
      FROM semantic s FULL OUTER JOIN fulltext f ON s.id = f.id
      JOIN aura_library_chunks c ON c.id = COALESCE(s.id, f.id)
      ORDER BY score DESC, c.id LIMIT $3`,
-    [toVectorLiteral(embedding), orQuery(text), limit],
+    [toVectorLiteral(embedding), anyOf(terms), limit],
   )) as {
     rows: {
       id: string
