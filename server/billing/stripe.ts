@@ -8,6 +8,8 @@ import type {
 } from '@/server/db/repositories/billingRepository'
 
 const STRIPE_API = 'https://api.stripe.com/v1'
+/** Tags AuraRecall's Stripe objects. Aurum shares the Stripe account and tags its own as 'aurum'. */
+export const STRIPE_PRODUCT = 'aurarecall'
 
 /** Flattens nested params into Stripe's form encoding: `a[b][0][c]=v`. */
 export function encodeStripeForm(params: Record<string, unknown>, prefix = ''): string[] {
@@ -68,9 +70,9 @@ export async function createStripeCheckout(input: {
     customer: input.customerId ?? undefined,
     customer_email: input.customerId ? undefined : (input.email ?? undefined),
     allow_promotion_codes: true,
-    metadata: { user_id: input.userId },
+    metadata: { product: STRIPE_PRODUCT, user_id: input.userId },
     subscription_data: {
-      metadata: { user_id: input.userId },
+      metadata: { product: STRIPE_PRODUCT, user_id: input.userId },
       trial_period_days: input.customerId ? undefined : input.trialDays,
     },
   })
