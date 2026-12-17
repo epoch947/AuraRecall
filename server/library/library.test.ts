@@ -1,0 +1,185 @@
+import { createHash } from 'node:crypto'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { createTestDatabase, testUser } from '@/test/pglite'
+import { database, mockPoolModule } from '@/test/mockPool'
+import { LIBRARY, librarySlugs } from '@/features/sanctuary/library/catalog'
+import { chunkEntry } from '@/server/library/chunk'
+import { hashEmbedding, type Embedder } from '@/server/ai/embeddings'
+import { hybridSearch, ingestChunks } from '@/server/library/store'
+
+vi.mock('@/server/db/pool', () => mockPoolModule())
+const session: { user: ReturnType<typeof testUser> | null } = { user: null }
+vi.mock('@/server/auth/currentUser', () => ({
+  requireCurrentAppUser: async () => {
+    const { AuthenticationRequiredError } = await import('@/server/auth/errors')
+    if (!session.user) throw new AuthenticationRequiredError()
+    return session.user
+  },
+}))
+
+const searchRoute = await import('@/app/api/library/search/route')
+const hashEmbedder: Embedder = async (texts) => texts.map((t) => hashEmbedding(t))
+
+beforeAll(async () => {
+  database.current = await createTestDatabase()
+})
+afterAll(() => database.current?.close())
+
+describe('catalog', () => {
+  it('holds about two dozen distinct, careful, sourced techniques', () => {
+    expect(LIBRARY.length).toBeGreaterThanOrEqual(20)
+    expect(LIBRARY.length).toBeLessThanOrEqual(30)
+    expect(new Set(librarySlugs()).size).toBe(LIBRARY.length)
+    const trusted =
+      /^https:\/\/(www\.)?(nhs\.uk|nimh\.nih\.gov|apa\.org|who\.int|mind\.org\.uk|cdc\.gov|sleepfoundation\.org|nami\.org|self-compassion\.org|psychiatry\.org)\/?$/
+    for (const entry of LIBRARY) {
+      expect(entry.steps.length, entry.slug).toBeGreaterThanOrEqual(2)
+      expect(entry.source.name.length, entry.slug).toBeGreaterThan(2)
+      expect(entry.source.url, entry.slug).toMatch(trusted)
+      expect(`${entry.summary} ${entry.steps.join(' ')}`, entry.slug).not.toMatch(
+        /diagnos|cure|you have (depression|anxiety)/i,
+      )
+    }
+  })
+})
+
+describe('chunking', () => {
+  it('splits an entry into titled sections that keep their source', () => {
+    const entry = LIBRARY.find((e) => e.slug === 'box-breathing')!
+    const chunks = chunkEntry(entry)
+    expect(chunks.map((c) => c.heading)).toEqual(['Overview', 'Steps'])
+    for (const chunk of chunks) {
+      expect(chunk.slug).toBe('box-breathing')
+      expect(chunk.content.startsWith('Box breathing')).toBe(true)
+      expect(chunk.sourceName).toBe(entry.source.name)
+      expect(chunk.id).toBe(`box-breathing#${chunk.position}`)
+      expect(chunk.contentHash).toMatch(/^[0-9a-f]{64}$/)
+    }
+    expect(chunkEntry(entry)).toEqual(chunks)
+  })
+})
+
+describe('deterministic embeddings', () => {
+  it('are normalised 1536-d vectors where related text sits closer', () => {
+    const a = hashEmbedding('trouble sleeping at night')
+    const b = hashEmbedding('sleeping badly every night')
+    const c = hashEmbedding('quarterly budget spreadsheet')
+    const dot = (x: number[], y: number[]) => x.reduce((s, v, i) => s + v * y[i], 0)
+    expect(a).toHaveLength(1536)
+    expect(dot(a, a)).toBeCloseTo(1, 5)
+    expect(hashEmbedding('trouble sleeping at night')).toEqual(a)
+    expect(dot(a, b)).toBeGreaterThan(dot(a, c))
+  })
+})
+
+describe('ingestion and hybrid search', () => {
+  it('ingests the whole library once, then skips unchanged chunks', async () => {
+    const chunks = LIBRARY.flatMap(chunkEntry)
+    const first = await ingestChunks(database.current!.executor, chunks, hashEmbedder)
+    expect(first).toEqual({ inserted: chunks.length, updated: 0, unchanged: 0 })
+    const second = await ingestChunks(database.current!.executor, chunks, hashEmbedder)
+    expect(second).toEqual({ inserted: 0, updated: 0, unchanged: chunks.length })
+    const edited = chunks.map((c, i) =>
+      i === 0 ? { ...c, content: `${c.content} (revised)`, contentHash: 'f'.repeat(64) } : c,
+    )
+    expect(await ingestChunks(database.current!.executor, edited, hashEmbedder)).toMatchObject({
+      updated: 1,
+      inserted: 0,
+    })
+  })
+
+  it('finds exact terms through full-text and paraphrases through vectors', async () => {
+    // A tiny "concept" embedder: words map onto shared meaning axes, as real embeddings do.
+    const concepts: Record<string, number> = {
+      insomnia: 0,
+      sleep: 0,
+      night: 0,
+      awake: 0,
+      rest: 0,
+      panic: 1,
+      heart: 1,
+      racing: 1,
+      overwhelm: 2,
+      flooded: 2,
+    }
+    const conceptEmbedder: Embedder = async (texts) =>
+      texts.map((text) => {
+        const v = new Array(1536).fill(0)
+        for (const word of text.toLowerCase().match(/[a-z]+/g) ?? [])
+          if (word in concepts) v[concepts[word]] += 1
+        v[1535] = 0.01
+        const n = Math.hypot(...v)
+        return v.map((x) => x / n)
+      })
+    const db = database.current!.executor
+    await db.query('DELETE FROM aura_library_chunks')
+    const doc = (slug: string, content: string) => ({
+      id: `${slug}#0`,
+      slug,
+      title: slug,
+      heading: 'Overview',
+      position: 0,
+      content,
+      sourceName: 'Test',
+      contentHash: createHash('sha256').update(slug).digest('hex'),
+    })
+    await ingestChunks(
+      db,
+      [
+        doc('sleep', 'Insomnia: rest and night routines'),
+        doc('panic', 'Panic: when the heart is racing'),
+        doc('overwhelm', 'Overwhelm: when everything is flooded'),
+      ],
+      conceptEmbedder,
+    )
+
+    const [exact] = await hybridSearch(db, (await conceptEmbedder(['panic']))[0], 'panic', 3)
+    expect(exact.slug).toBe('panic')
+    // No shared words with any document: only the vector side can find it.
+    const [paraphrase] = await hybridSearch(
+      db,
+      (await conceptEmbedder(['lying awake']))[0],
+      'lying awake',
+      3,
+    )
+    expect(paraphrase.slug).toBe('sleep')
+  })
+})
+
+describe('GET /api/library/search', () => {
+  const get = (q: string) =>
+    searchRoute.GET(new Request(`http://test.local/api/library/search?q=${encodeURIComponent(q)}`))
+
+  it('requires sign-in and a sensible query', async () => {
+    session.user = null
+    expect((await get('breathing')).status).toBe(401)
+    session.user = testUser(await database.current!.createUser())
+    expect((await get('  ')).status).toBe(400)
+    expect((await get('x'.repeat(201))).status).toBe(400)
+  })
+
+  it('returns one result per technique with its title and source', async () => {
+    await database.current!.executor.query('DELETE FROM aura_library_chunks')
+    await ingestChunks(database.current!.executor, LIBRARY.flatMap(chunkEntry), hashEmbedder)
+    session.user = testUser(await database.current!.createUser())
+    const response = await get('box breathing to calm down')
+    expect(response.status).toBe(200)
+    const { results } = (await response.json()) as {
+      results: { slug: string; title: string; source: string; excerpt: string }[]
+    }
+    expect(results[0].slug).toBe('box-breathing')
+    expect(new Set(results.map((r) => r.slug)).size).toBe(results.length)
+    expect(results[0].source.length).toBeGreaterThan(2)
+    expect(results.length).toBeLessThanOrEqual(5)
+  })
+})
+
+describe('query building', () => {
+  it('ORs the words of a natural question, ignoring punctuation', async () => {
+    const { orQuery } = await import('@/server/library/store')
+    expect(orQuery("How do I calm down, when I can't sleep?")).toBe(
+      'How or do or I or calm or down or when or I or can or t or sleep',
+    )
+    expect(orQuery('  ')).toBe('')
+  })
+})

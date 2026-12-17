@@ -2,12 +2,19 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { switchPersistedStore } from '@/features/identity/lib/persistedIdentity'
 import type { Capsule } from '@/features/sanctuary/lib/capsules'
+import { addIntention, checkIn, uncheck, type Intention } from '@/features/sanctuary/lib/intentions'
 
 interface SanctuaryState {
   capsules: Capsule[]
   themeId: string
   reminderTime: string
   vaultSyncedAt: string | null
+  intentions: Intention[]
+  /** Returns an error message, or null when added. */
+  addIntention: (text: string, source: Intention['source'], now?: Date) => string | null
+  checkInIntention: (id: string, day?: Date) => void
+  uncheckIntention: (id: string, day?: Date) => void
+  removeIntention: (id: string) => void
   addCapsule: (capsule: Omit<Capsule, 'id' | 'createdAt' | 'openedAt'>) => void
   openCapsule: (id: string) => void
   removeCapsule: (id: string) => void
@@ -22,6 +29,7 @@ const defaults = {
   themeId: 'washi',
   reminderTime: '21:00',
   vaultSyncedAt: null,
+  intentions: [] as Intention[],
 }
 
 function storageName(authSubject: string | null) {
@@ -30,8 +38,19 @@ function storageName(authSubject: string | null) {
 
 export const useSanctuaryStore = create<SanctuaryState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...defaults,
+      addIntention: (text, source, now = new Date()) => {
+        const result = addIntention(get().intentions, text, now, source)
+        if (!result.error) set({ intentions: result.list })
+        return result.error
+      },
+      checkInIntention: (id, day = new Date()) =>
+        set((s) => ({ intentions: checkIn(s.intentions, id, day) })),
+      uncheckIntention: (id, day = new Date()) =>
+        set((s) => ({ intentions: uncheck(s.intentions, id, day) })),
+      removeIntention: (id) =>
+        set((s) => ({ intentions: s.intentions.filter((i) => i.id !== id) })),
       addCapsule: (capsule) =>
         set((s) => ({
           capsules: [
@@ -58,7 +77,10 @@ export const useSanctuaryStore = create<SanctuaryState>()(
     }),
     {
       name: storageName(null),
-      version: 1,
+      // v2 adds weekly intentions.
+      version: 2,
+      migrate: (persisted) =>
+        ({ intentions: [], ...(persisted as object) }) as unknown as SanctuaryState,
       storage: createJSONStorage(() => localStorage),
     },
   ),

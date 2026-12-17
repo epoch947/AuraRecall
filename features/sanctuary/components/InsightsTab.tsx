@@ -9,6 +9,8 @@ import { usePlan } from '@/features/billing/usePlan'
 import { Button, Card, Eyebrow } from '@/features/sanctuary/components/ui'
 import { FAMILY_META } from '@/features/sanctuary/lib/color'
 import { computeInsights } from '@/features/sanctuary/lib/insights'
+import Link from 'next/link'
+import TriggersCard from '@/features/sanctuary/components/TriggersCard'
 
 export default function InsightsTab({ echoes }: { echoes: EchoRecord[] }) {
   const insights = useMemo(() => computeInsights(echoes), [echoes])
@@ -150,6 +152,8 @@ export default function InsightsTab({ echoes }: { echoes: EchoRecord[] }) {
         </ul>
       </Card>
 
+      <TriggersCard echoes={echoes} />
+
       <Card tone="ink">
         <div className="flex items-center gap-2">
           <Moon size={14} strokeWidth={1.5} className="text-oatmeal/60" />
@@ -175,6 +179,12 @@ export default function InsightsTab({ echoes }: { echoes: EchoRecord[] }) {
         >
           Open the archive
         </Button>
+        <Link
+          href="/prep"
+          className="mt-3 block font-mono text-[9px] uppercase tracking-[0.2em] text-oatmeal/50 hover:text-oatmeal"
+        >
+          Prepare for a therapy session →
+        </Link>
       </Card>
     </div>
   )

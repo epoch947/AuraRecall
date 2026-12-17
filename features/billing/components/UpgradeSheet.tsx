@@ -11,7 +11,10 @@ import { PlusPill } from '@/features/sanctuary/components/ui'
 
 const FEATURE_HEADLINES: Partial<Record<Feature, string>> = {
   visualEcho: 'Let every day become an image.',
-  askArchive: 'Ask your past self anything.',
+  askArchive: 'A coach that has read your pages.',
+  libraryPicks: 'Techniques chosen for the week you are having.',
+  triggers: 'See every pattern behind your harder days.',
+  sessionPrep: 'Walk into your next session prepared.',
   forecast: 'See tomorrow’s inner weather.',
   voice: 'Speak, and let Aura write it down.',
   vaultBackup: 'Keep your archive safe on every device.',
@@ -26,7 +29,9 @@ const FEATURE_HEADLINES: Partial<Record<Feature, string>> = {
 
 export const PLUS_BENEFITS = [
   '60 visual echoes every month',
-  'Ask your archive — an AI companion that has read your pages',
+  'Reflective Coach — grounded in your pages and a vetted coping library',
+  'Trigger Finder — every pattern behind your harder days',
+  'Session Prep — a printable summary for your therapist',
   'Inner Forecast for tomorrow’s mood',
   'Voice journaling with transcription',
   'End-to-end encrypted cloud vault',
