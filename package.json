@@ -18,6 +18,7 @@
     "db:smoke": "node scripts/db-smoke.mjs",
     "library:ingest": "tsx scripts/library-ingest.ts",
     "library:eval": "tsx scripts/library-eval.ts",
+    "library:eval:pg": "tsx scripts/library-eval.ts --postgres",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {

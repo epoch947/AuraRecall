@@ -211,8 +211,51 @@ describe('query building', () => {
   it('ORs the words of a natural question, ignoring punctuation', async () => {
     const { orQuery } = await import('@/server/library/store')
     expect(orQuery("How do I calm down, when I can't sleep?")).toBe(
-      'How or do or I or calm or down or when or I or can or t or sleep',
+      'How or do or I or calm or down or when or I or can or sleep',
     )
     expect(orQuery('  ')).toBe('')
+  })
+
+  it('never turns contraction fragments ("m", "t", "ve"…) into search terms', async () => {
+    const { orQuery } = await import('@/server/library/store')
+    // "I'm" used to leave "m", which matched every chunk written in the first person.
+    expect(orQuery("I'm so angry I'd scream, they've gone and we're done")).toBe(
+      'I or so or angry or I or scream or they or gone or and or we or done',
+    )
+    expect(orQuery('I’m fine, it’s ok')).toBe('I or fine or it or ok')
+  })
+})
+
+describe('ranking stability', () => {
+  it('breaks ties the same way however the rows were inserted', async () => {
+    const [a, b] = ['tie-a', 'tie-b'].map((slug) => ({
+      id: `${slug}#0`,
+      slug,
+      title: 'Same title',
+      heading: 'Overview',
+      position: 0,
+      content: 'Same title. Overview: identical words for both',
+      sourceName: 'Test',
+      contentHash: createHash('sha256').update(slug).digest('hex'),
+    }))
+    const orders: string[][] = []
+    for (const rows of [
+      [a, b],
+      [b, a],
+    ]) {
+      const db = await createTestDatabase()
+      try {
+        for (const row of rows) await ingestChunks(db.executor, [row], hashEmbedder)
+        const [vector] = await hashEmbedder(['identical words'])
+        orders.push(
+          (await hybridSearch(db.executor, vector, 'identical words', 2)).map((h) => h.slug),
+        )
+      } finally {
+        await db.close()
+      }
+    }
+    expect(orders[0]).toEqual(orders[1])
+    // The rule, not luck: on a tie, the lower id wins.
+    expect(orders[0]).toEqual(['tie-a', 'tie-b'])
   })
 })

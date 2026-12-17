@@ -331,6 +331,7 @@ export const LIBRARY: LibraryEntry[] = [
       'I lie in bed with my mind racing',
       "I can't fall asleep however tired I am",
       'My thoughts get loud as soon as the lights go off',
+      "My mind won't switch off when I go to bed",
     ],
     steps: [
       'Dim the lights about an hour before bed.',
@@ -491,6 +492,7 @@ export const LIBRARY: LibraryEntry[] = [
       "I'm furious and about to say something I'll regret",
       'I lose my temper and regret it later',
       'I can feel rage building in my body',
+      "I'm angry and want to lash out",
     ],
     steps: [
       'Stop and take one slow breath.',

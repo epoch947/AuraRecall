@@ -72,14 +72,23 @@ export interface SearchHit {
  * websearch_to_tsquery ANDs terms, so join them with OR first.
  */
 export const orQuery = (text: string) =>
-  (text.match(/[\p{L}\p{N}]+/gu) ?? []).slice(0, 16).join(' or ')
+  (
+    text
+      // Drop contraction suffixes first: "I'm" would otherwise leave "m", which matches
+      // every first-person chunk and quietly decides close calls.
+      .replace(/['’](m|s|t|d|ll|ve|re)\b/giu, '')
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  )
+    .slice(0, 16)
+    .join(' or ')
 
 /** Reciprocal-rank-fusion constant; 60 is the value from the original RRF paper. */
 const RRF_K = 60
 
 /**
  * Hybrid retrieval: rank by cosine distance and by full-text relevance
- * separately, then fuse with reciprocal rank fusion. Exact terms ("panic")
+ * separately (ties broken by id, so the result never depends on storage order),
+ * then fuse with reciprocal rank fusion. Exact terms ("panic")
  * win through full-text; paraphrases ("lying awake") through vectors.
  */
 export async function hybridSearch(
@@ -90,12 +99,12 @@ export async function hybridSearch(
 ): Promise<SearchHit[]> {
   const { rows } = (await db.query(
     `WITH semantic AS (
-       SELECT id, row_number() OVER (ORDER BY embedding <=> $1::vector) AS rank
-       FROM aura_library_chunks ORDER BY embedding <=> $1::vector LIMIT $3 * 4
+       SELECT id, row_number() OVER (ORDER BY embedding <=> $1::vector, id) AS rank
+       FROM aura_library_chunks ORDER BY embedding <=> $1::vector, id LIMIT $3 * 4
      ), fulltext AS (
-       SELECT c.id, row_number() OVER (ORDER BY ts_rank_cd(c.tsv, q) DESC) AS rank
+       SELECT c.id, row_number() OVER (ORDER BY ts_rank_cd(c.tsv, q) DESC, c.id) AS rank
        FROM aura_library_chunks c, websearch_to_tsquery('english', $2) q
-       WHERE c.tsv @@ q ORDER BY ts_rank_cd(c.tsv, q) DESC LIMIT $3 * 4
+       WHERE c.tsv @@ q ORDER BY ts_rank_cd(c.tsv, q) DESC, c.id LIMIT $3 * 4
      )
      SELECT c.id, c.slug, c.title, c.heading, c.content, c.source_name,
        (COALESCE(1.0 / (${RRF_K} + s.rank), 0) + COALESCE(1.0 / (${RRF_K} + f.rank), 0))::float8 AS score
