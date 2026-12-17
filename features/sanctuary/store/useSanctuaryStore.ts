@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { switchPersistedStore } from '@/features/identity/lib/persistedIdentity'
 import type { Capsule } from '@/features/sanctuary/lib/capsules'
 
 interface SanctuaryState {
@@ -64,7 +65,5 @@ export const useSanctuaryStore = create<SanctuaryState>()(
 )
 
 export async function switchSanctuaryStoreIdentity(authSubject: string | null): Promise<void> {
-  useSanctuaryStore.setState({ ...defaults })
-  useSanctuaryStore.persist.setOptions({ name: storageName(authSubject) })
-  await useSanctuaryStore.persist.rehydrate()
+  await switchPersistedStore(useSanctuaryStore, storageName(authSubject), { ...defaults })
 }
