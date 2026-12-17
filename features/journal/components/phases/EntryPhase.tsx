@@ -1,12 +1,13 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Archive, Waves, Mail, Sun, Sparkles } from 'lucide-react'
+import { Archive, ArrowUpRight, Coins, Waves, Mail, Sun, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { useAuth, useClerk } from '@clerk/nextjs'
 import { useRitualStore } from '@/features/journal/store/useRitualStore'
 import { phaseVariants } from '@/features/journal/components/RitualContainer'
 import AuraField from '@/features/calm/components/AuraField'
+import { AURUM_URL } from '@/features/sanctuary/lib/sister'
 
 export default function EntryPhase() {
   const { advanceTo, viewArchive, injectDummyData, zenCompleted } = useRitualStore()
@@ -185,6 +186,20 @@ export default function EntryPhase() {
               <Sparkles size={11} strokeWidth={1.5} />
               Aura+
             </Link>
+
+            <a
+              href={AURUM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Aurum, our sister app for mindful money (opens in a new tab)"
+              className="flex items-center gap-2 font-mono text-[10px]
+                         text-oatmeal/40 hover:text-oatmeal/80
+                         tracking-[0.35em] uppercase transition-colors duration-500"
+            >
+              <Coins size={11} strokeWidth={1.5} />
+              Aurum
+              <ArrowUpRight size={10} strokeWidth={1.5} aria-hidden="true" />
+            </a>
           </motion.nav>
         </div>
       </div>

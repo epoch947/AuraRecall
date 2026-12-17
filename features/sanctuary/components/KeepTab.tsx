@@ -3,9 +3,11 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import {
+  ArrowUpRight,
   BellRing,
   BookOpen,
   Check,
+  Coins,
   CloudUpload,
   Download,
   Lock,
@@ -21,6 +23,7 @@ import { Button, Card, Eyebrow, Meter, PlusPill } from '@/features/sanctuary/com
 import { buildArchive, mergeById, parseArchive } from '@/features/sanctuary/lib/archiveTransfer'
 import { buildReminderIcs } from '@/features/sanctuary/lib/reminder'
 import { SAFE_HARBOR_RESOURCES } from '@/features/sanctuary/lib/safety'
+import { AURUM_MOOD_URL } from '@/features/sanctuary/lib/sister'
 import { THEMES } from '@/features/sanctuary/lib/themes'
 import { openVault, sealVault, VaultPassphraseError } from '@/features/sanctuary/lib/vaultCrypto'
 import { useSanctuaryStore } from '@/features/sanctuary/store/useSanctuaryStore'
@@ -241,6 +244,32 @@ export default function KeepTab({ echoes }: { echoes: EchoRecord[] }) {
         {importStatus && (
           <p className="mt-2 font-mono text-[10px] text-charcoal/50">{importStatus}</p>
         )}
+      </Card>
+
+      {/* Sister app */}
+      <Card>
+        <div className="flex items-center gap-2">
+          <Coins size={14} strokeWidth={1.5} className="text-charcoal/50" />
+          <Eyebrow>Mood &amp; money · Aurum</Eyebrow>
+        </div>
+        <p className="mt-3 font-serif text-sm leading-relaxed text-charcoal/65">
+          Aurum, our sister app, shows how your feelings move your spending. Export your archive,
+          then import it in Aurum under Mood &amp; money: each day’s colour becomes that day’s mood.
+          Only dates and colours are read; your words stay here.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button variant="line" onClick={exportArchive} disabled={echoes.length === 0}>
+            <Download size={12} strokeWidth={1.75} /> Export for Aurum
+          </Button>
+          <a
+            href={AURUM_MOOD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-charcoal px-5 font-mono text-[10px] uppercase tracking-[0.22em] text-oatmeal hover:bg-charcoal/85"
+          >
+            Open Aurum <ArrowUpRight size={12} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        </div>
       </Card>
 
       {/* Themes */}
