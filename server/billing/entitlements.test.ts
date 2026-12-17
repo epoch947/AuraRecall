@@ -153,4 +153,21 @@ describe('checkout and webhooks', () => {
     expect(snapshot.plan).toBe('FREE')
     expect(snapshot.status).toBe('canceled')
   })
+
+  it('ignores Aurum subscriptions on the shared Stripe account', async () => {
+    const id = await database.current!.createUser()
+    const aurum = { product: 'aurum', user_id: id }
+    await handleStripeEvent({
+      id: 'evt_aurum_1',
+      type: 'customer.subscription.created',
+      data: { object: { id: 'sub_au', customer: 'cus_au', status: 'active', metadata: aurum } },
+    })
+    // Aurum puts its own reference here; it must not be read as an AuraRecall user id.
+    await handleStripeEvent({
+      id: 'evt_aurum_2',
+      type: 'checkout.session.completed',
+      data: { object: { client_reference_id: id, customer: 'cus_au', metadata: aurum } },
+    })
+    expect((await buildPlanSnapshot(testUser(id))).plan).toBe('FREE')
+  })
 })

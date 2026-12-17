@@ -13,6 +13,7 @@ import { resolveBillingMode } from '@/server/billing/entitlements'
 import {
   createStripeCheckout,
   createStripePortal,
+  STRIPE_PRODUCT,
   subscriptionFromStripe,
   type StripeSubscription,
 } from '@/server/billing/stripe'
@@ -89,6 +90,10 @@ export async function handleStripeEvent(event: StripeEvent): Promise<boolean> {
   return withTransaction(async (transaction) => {
     if (!(await claimBillingEvent(event.id, event.type, transaction))) return false
     const object = event.data.object
+    // One Stripe account serves AuraRecall and Aurum. Objects tagged for another
+    // product are not ours; untagged ones predate tagging and are AuraRecall's.
+    const product = (object.metadata as Record<string, string> | undefined)?.product
+    if (product && product !== STRIPE_PRODUCT) return true
 
     if (event.type === 'checkout.session.completed') {
       const userId = (object.client_reference_id as string | null) ?? null
